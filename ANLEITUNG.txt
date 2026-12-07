@@ -1,0 +1,41 @@
+MEIN TRAINING – Version für GitHub Pages (ohne persönliche Startdaten)
+Regelwerk v1.1 · Stand 07.12.2026
+
+Diese Fassung enthält keine Bestleistungen und keine Namen. Die bisherigen
+Bestleistungen trägt sie einmal selbst unter "Wettkämpfe" ein, jeweils mit
+dem ungefähren Datum der Saison.
+
+EINMALIG EINRICHTEN (am Computer, ca. 10 Minuten)
+1. Kostenloses Konto auf github.com anlegen. Der Kontoname steht später in der
+   Adresse – also lieber keinen vollen Namen wählen.
+2. Oben rechts "+" → "New repository".
+   - Repository name: training
+   - "Public" auswählen (beim kostenlosen Konto Pflicht)
+   - "Create repository"
+3. Auf der neuen Seite den Link "uploading an existing file" anklicken.
+4. Diese ZIP-Datei vorher entpacken. Dann ALLE Dateien aus dem Ordner
+   "training" in das Upload-Feld ziehen (index.html, sw.js,
+   manifest.webmanifest, icon-192.png, icon-512.png).
+   Wichtig: die Dateien selbst, nicht die ZIP-Datei und nicht den Ordner.
+5. Unten "Commit changes" klicken.
+6. Oben "Settings" → links "Pages".
+   Bei "Source": "Deploy from a branch", Branch "main", Ordner "/ (root)",
+   dann "Save".
+7. 1–2 Minuten warten, Seite neu laden. Oben erscheint die Adresse:
+   https://KONTONAME.github.io/training/
+
+AUFS HANDY
+iPhone:  Adresse in Safari öffnen → Teilen → "Zum Home-Bildschirm".
+Android: Adresse in Chrome öffnen → Menü ⋮ → "App installieren".
+Danach nur noch über das Symbol öffnen, nicht über den Browser.
+
+DATEN
+- Einträge liegen nur auf diesem Handy. Regelmäßig sichern:
+  Einstellungen → Deine Daten → "Kopie herunterladen".
+- Umzug von Netlify oder Claude: dort "Kopie herunterladen", hier
+  "Kopie wiederherstellen".
+
+SPÄTERE ÄNDERUNGEN
+Im Repository auf "Add file" → "Upload files", die neue index.html hineinziehen
+(sie ersetzt die alte) → "Commit changes". Nach 1–2 Minuten ist die neue
+Fassung online; die Einträge auf dem Handy bleiben erhalten.

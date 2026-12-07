@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mein Training</title>
+<meta name="theme-color" content="#ecefb4">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mein Training">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: bold but sophisticated, aufmunternd und klar
+   IDEA: CARGOESBIKE-Handbook – Fläche statt Box, groß und leise, ein Signal pro Ansicht
+   PICTURE: Lime-Kopffläche mit großem Tagestitel und Countdown, darunter Wochenleiste
+   COLOUR and TYPE: paper/lime/ink, neon nur für die wichtigste Aktion, pink nur Eyebrow und Fokus; Oswald Satzschreibung + Roboto
+   LAYOUT: Startseite füllt den Screen (100dvh), eine linke Kante, Tableiste unten */
+:root{color-scheme:light;--ink:#111111;--ink-soft:#5a5a5a;--line:rgba(17,17,17,.12);--paper:#ffffff;--lime:#ecefb4;--neon:#eef95a;--pink:#a22b60;
+--s2xs:clamp(.5rem,.4792rem + .0926vw,.5625rem);--sxs:clamp(.75rem,.7083rem + .1852vw,.875rem);--ss:clamp(1rem,.9583rem + .1852vw,1.125rem);
+--sm:clamp(1.5rem,1.3333rem + .7407vw,2rem);--sl:clamp(2rem,1.6667rem + 1.4815vw,3rem);--gut:clamp(1.25rem,.8333rem + 1.8519vw,2.5rem);
+--rs:4px;--rm:12px;--tab:64px}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--paper)}
+body{margin:0;color:var(--ink);font:400 clamp(1rem,.9583rem + .1852vw,1.125rem)/1.6 Roboto,Arial,sans-serif;overflow-x:clip;padding-bottom:calc(var(--tab) + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:Oswald,"Arial Narrow",sans-serif;margin:0;text-wrap:balance}
+h1{font-weight:600;letter-spacing:-.01em;line-height:1.05;font-size:clamp(2.125rem,1.6667rem + 2.037vw,3.5rem)}
+h2{font-weight:500;line-height:1.1;font-size:clamp(1.75rem,1.4583rem + 1.2963vw,2.625rem)}
+h3{font-weight:500;line-height:1.2;font-size:clamp(1.375rem,1.2083rem + .7407vw,1.875rem)}
+.eb{font:500 14px/1.3 Roboto,Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--pink);margin:0 0 var(--s2xs)}
+.small,.muted{font-size:clamp(.875rem,.8542rem + .0926vw,.9375rem);line-height:1.5;color:var(--ink-soft)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+a{color:var(--ink);text-decoration:underline}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:10px 20px;border:0;border-radius:999px;background:var(--ink);color:var(--neon);font:500 15px/1 Roboto,Arial,sans-serif;letter-spacing:.01em;cursor:pointer;margin:0 8px var(--sxs) 0;text-decoration:none}
+.btn.sec{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.btn.quiet{background:transparent;color:var(--ink);text-decoration:underline;min-height:44px;margin:0}
+.view{display:none}.view.on{display:block}
+main{max-width:640px;margin:0 auto;padding:var(--sm) var(--gut)}
+.pagehead{margin-bottom:var(--sm);position:relative;padding-top:40px}
+.back{position:absolute;top:0;right:-4px;border:0;background:none;padding:0 4px;min-height:40px;margin:0;cursor:pointer;font:500 15px/1 Roboto,Arial,sans-serif;color:var(--ink);display:inline-flex;align-items:center}
+</style>
+
+<!-- HEUTE: füllt den Screen -->
+<section class="view on" id="v-heute" aria-label="Heute">
+<style>
+#v-heute.on{display:flex;flex-direction:column;min-height:calc(100dvh - var(--tab) - env(safe-area-inset-bottom))}
+.hero{background:var(--lime);padding:calc(var(--sl) + env(safe-area-inset-top)) var(--gut) var(--sm);flex:1 0 auto;display:flex;flex-direction:column;justify-content:space-between;gap:var(--sm)}
+.hero .in,.wk .in,.feed .in{max-width:640px;margin:0 auto;width:100%}
+.hero h1{font-size:clamp(2.25rem,1.7rem + 2.8vw,3.5rem);line-height:1.05;max-width:18ch}
+.askn{margin-top:var(--ss)}.askn label{display:block;font-weight:500;margin-bottom:6px}
+.askrow{display:flex;gap:8px;max-width:360px}.askrow input{flex:1;min-height:42px;border-radius:4px;border:1px solid rgba(17,17,17,.35);padding:8px 12px;font-size:16px;background:var(--paper)}.askrow .btn{margin:0}
+.ackrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:var(--sxs)}
+.note{position:relative}.note .x{position:absolute;top:6px;right:6px;width:36px;height:36px;border:0;background:none;border-radius:999px;cursor:pointer;font-size:16px;color:var(--ink-soft)}.note .x:hover{background:rgba(17,17,17,.06)}
+.note.warn .eb,.note.lob .eb{padding-right:32px}
+.note .ack{font-size:14px;min-height:34px}
+details.note.done{padding:var(--sxs) 0}
+details.note.done summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;min-height:36px}
+details.note.done summary::-webkit-details-marker{display:none}
+details.note.done summary .eb{margin:0;color:var(--ink-soft)}
+details.note.done summary::after{content:"anzeigen";font-size:14px;text-decoration:underline;color:var(--ink-soft)}
+details.note.done[open] summary::after{content:"ausblenden"}
+details.note.done p{margin-top:6px;color:var(--ink-soft)}
+.hero .ph{margin-top:var(--s2xs);color:var(--ink)}
+.count{display:flex;align-items:center;gap:var(--sxs);margin-top:var(--sm)}
+.count b{font:600 clamp(3.5rem,2.5rem + 5vw,5.5rem)/1 Oswald,sans-serif;letter-spacing:-.01em}
+.count span{max-width:20ch;line-height:1.3}
+.sync{font-size:13px;color:var(--ink-soft);margin-top:var(--s2xs);min-height:18px}
+.wk{padding:var(--sm) var(--gut) var(--ss);border-bottom:1px solid var(--line)}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:var(--s2xs)}
+.day{border:0;background:none;padding:6px 0;border-radius:var(--rm);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:84px}
+.day .wd{font-size:13px;color:var(--ink-soft);font-weight:500}
+.day .n{font:500 20px/1 Oswald,sans-serif;width:36px;height:36px;display:grid;place-items:center;border-radius:999px}
+.day.today .n{background:var(--ink);color:var(--paper)}
+.day svg{width:20px;height:20px;fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.day .st{height:20px;display:flex;gap:2px}
+.day.future .wd,.day.future .n{color:#9a9a9a}
+.day.off .n{color:#9a9a9a;font-weight:400}.day.off .wd{color:#9a9a9a}
+.legend svg{flex:none;display:block}
+.wkh{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.wkh .eb{margin:0}
+.wnav{display:flex;align-items:center;gap:4px}
+.wnav button{width:36px;height:36px;border-radius:999px;border:0;box-shadow:inset 0 0 0 1px var(--line);background:var(--paper);cursor:pointer;font-size:18px;line-height:1}
+.wnav button:disabled{opacity:.3;cursor:default}
+.wnav span{font-size:14px;color:var(--ink-soft);min-width:9.5em;text-align:center}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin:6px 0 2px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend svg{width:16px;height:16px;fill:none;stroke:var(--ink-soft);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.feed{padding:var(--sm) var(--gut) var(--sm)}
+.note{padding:var(--sm) 0;border-bottom:1px solid var(--line)}
+.note:first-child{padding-top:0}
+.note p{margin:0;max-width:60ch}
+.note.warn{border:0;border-radius:var(--rm);box-shadow:inset 0 0 0 1.5px var(--pink);padding:var(--ss) var(--ss) var(--ss) calc(var(--ss) + 34px);margin-bottom:var(--sxs);position:relative}
+.note.warn::before{content:"!";position:absolute;left:var(--ss);top:calc(var(--ss) - 3px);width:24px;height:24px;border-radius:999px;background:var(--pink);color:var(--paper);font:600 15px/24px Roboto,sans-serif;text-align:center}
+.note.warn p:last-child{font-weight:500}
+.note.lob{background:var(--lime);border:0;border-radius:var(--rm);padding:var(--sm);margin-top:var(--sxs)}
+.ex{margin-top:var(--sxs);padding-top:var(--sxs);border-top:1px solid var(--line)}
+.ex b{display:block;font-weight:500}
+.acts2{display:flex;flex-wrap:wrap;gap:var(--sxs);margin-top:var(--sm)}
+.acts2 [hidden]{display:none}
+#v-heute.alert .hero{flex:0 0 auto}
+#v-heute .feed{order:2}
+#v-heute .wk{order:3;border-bottom:0;border-top:1px solid var(--line)}
+#v-heute.alert .feed{flex:1 0 auto}
+#v-heute.alert .hero{padding-bottom:var(--ss)}
+.acts2 .btn{margin:0}
+</style>
+  <div class="hero"><div class="in">
+    <p class="eb" id="hdrDay">Heute</p>
+    <h1 id="hdrTitle">Hallo,</h1>
+    <div id="askName" class="askn" hidden><label for="nameIn">Wie heißt du?</label><div class="askrow"><input type="text" id="nameIn" autocomplete="given-name" placeholder="Vorname"><button class="btn" id="nameSave">Passt</button></div></div>
+    <div class="ph" id="hdrPhase">Phase wird berechnet</div>
+    <div class="count" id="hdrCount" hidden></div>
+    <div class="sync" id="sync"></div>
+  </div><div class="in" id="todayCta"></div></div>
+  <div class="wk"><div class="in">
+    <div class="wkh"><p class="eb">Deine Woche</p><div class="wnav"><button id="wkPrev" aria-label="Vorherige Woche">‹</button><span id="wkLabel">Diese Woche</span><button id="wkNext" aria-label="Nächste Woche">›</button></div></div>
+    <div class="legend small">
+      <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-9.6A4 4 0 0 1 12 8a4 4 0 0 1 7 2.4C19 15.6 12 20 12 20z"/></svg>Check-in erledigt</span>
+      <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l4 4 10-10"/></svg>Training eingetragen</span>
+      <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v4a5 5 0 0 1-10 0zM12 13v4M8 20h8"/></svg>Wettkampf</span>
+    </div>
+    <div class="days" id="weekStrip"></div>
+    <p class="small" style="margin:4px 0 0">Tipp auf einen Tag, um das Training nachzutragen oder zu ändern.</p>
+  </div></div>
+  <div class="feed"><div class="in">
+    <div id="cards"></div>
+    <div class="acts2"><button class="btn sec" id="feedTr" data-go="training">Training eintragen</button><button class="btn sec" data-go="log">Verlauf</button></div>
+  </div></div>
+</section>
+
+<main>
+<style>
+.form .pagehead p{margin:var(--s2xs) 0 0;max-width:50ch}
+.f{margin:0 0 var(--sm)}
+.f>label,.f>.l{display:block;font-weight:500;margin-bottom:var(--s2xs)}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button,.pill{min-height:38px;min-width:38px;padding:0 14px;border-radius:999px;border:0;box-shadow:inset 0 0 0 1px rgba(17,17,17,.25);background:var(--paper);cursor:pointer;font-weight:500;font-size:15px}
+.cat .more{flex:1 1 100%;display:none;padding:4px 0 8px 30px}
+.cat.sel .more{display:block}
+.ints{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;max-width:340px;margin:4px 0 6px}
+.ints button{width:100%;height:32px;border-radius:8px;border:0;box-shadow:inset 0 0 0 1px rgba(17,17,17,.2);background:var(--paper);cursor:pointer;font-size:14px;padding:0}
+.ints button[aria-pressed=true]{background:var(--ink);color:var(--paper);box-shadow:none}
+.cat .ml{font-size:14px;color:var(--ink-soft)}
+.cat .cm{border:0;background:none;padding:4px 0;cursor:pointer;text-decoration:underline;font-size:14px}
+.cat textarea{min-height:60px;margin-top:4px}
+.seg button[aria-pressed=true],.pill[aria-pressed=true]{background:var(--ink);color:var(--paper);box-shadow:none}
+.step{display:flex;align-items:center;gap:var(--ss)}
+.step output{font:600 44px/1 Oswald,sans-serif;min-width:110px;text-align:center}
+.cats{display:grid}
+.cat{border-bottom:1px solid var(--line);padding:6px 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cat .nm{flex:1 1 160px;min-height:48px;display:flex;align-items:center;gap:10px;cursor:pointer;font-weight:400;border:0;background:none;text-align:left;padding:0}
+.cat .nm::before{content:"";width:20px;height:20px;border-radius:4px;box-shadow:inset 0 0 0 1.5px var(--ink);flex:none}
+.cat.sel .nm{font-weight:500}.cat.sel .nm::before{background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12l4 4 10-10' fill='none' stroke='%23eef95a' stroke-width='3'/%3E%3C/svg%3E") center/14px no-repeat}
+.cat .rt{display:none;gap:6px}.cat.sel .rt{display:flex}
+.cat .rt button{min-height:38px;min-width:50px;border-radius:999px;border:0;box-shadow:inset 0 0 0 1px var(--line);background:var(--paper);cursor:pointer;font-size:18px}
+.cat .rt button[aria-pressed=true]{background:var(--lime);box-shadow:inset 0 0 0 1.5px var(--ink)}
+input[type=number],input[type=date],select,textarea,input[type=text]{width:100%;min-height:48px;border-radius:var(--rs);border:1px solid rgba(17,17,17,.35);background:var(--paper);padding:10px 12px;font-size:16px}
+textarea{min-height:88px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--sxs)}
+.hint{font-size:14px;color:var(--ink-soft);margin-top:6px}
+.saved{font-weight:500;min-height:26px}
+</style>
+<!-- CHECK-IN -->
+<section class="view form" id="v-checkin" aria-label="Check-in">
+  <div class="pagehead"><button class="back" data-back>‹ Zurück</button><p class="eb">Vor dem Training</p><h1>Check-in</h1><p class="muted">Dauert 20 Sekunden.</p></div>
+  <div class="f"><span class="l">Schlaf letzte Nacht</span>
+    <div class="step"><button class="pill" id="slMinus" aria-label="weniger Schlaf">−</button><output id="slOut">8,0 h</output><button class="pill" id="slPlus" aria-label="mehr Schlaf">+</button></div></div>
+  <div class="f"><span class="l">Wie viel Energie hast du?</span>
+    <div class="seg" id="energy"></div><div class="hint">1 = ganz leer · 5 = voller Energie</div></div>
+  <div class="f"><span class="l">Tut dir gerade etwas weh?</span>
+    <div class="seg" id="pain"></div></div>
+  <div class="f" id="regWrap" hidden><span class="l">Wo?</span><div class="seg" id="regions"></div></div>
+  <button class="btn" id="ciSave">Check-in speichern</button>
+  <div class="saved" id="ciMsg" role="status"></div>
+</section>
+
+<!-- TRAINING -->
+<section class="view form" id="v-training" aria-label="Training eintragen">
+  <div class="pagehead"><button class="back" data-back>‹ Zurück</button><p class="eb">Nach dem Training</p><h1>Training eintragen</h1></div>
+  <div class="f"><label for="trDate">Datum</label><input type="date" id="trDate"></div>
+  <div class="f"><span class="l">Was habt ihr gemacht?</span><div class="hint" style="margin:-4px 0 8px">Antippen. Danach für jeden Teil: lief es gut (👍) oder nicht (👎), wie intensiv war er (1–10) und auf Wunsch ein Kommentar.</div><div class="cats" id="catList"></div></div>
+  <div class="f"><span class="l">Wie anstrengend war das Training insgesamt?</span><div class="seg" id="rpe"></div><div class="hint">1 = sehr locker · 10 = maximal. Dein Gesamteindruck, nicht der Durchschnitt.</div></div>
+  <div class="f"><label for="trMin">Dauer in Minuten</label>
+    <div class="row2"><input type="number" id="trMin" inputmode="numeric" min="5" max="300" step="5" value="120"><div class="seg" id="minPre"></div></div></div>
+  <div class="f"><label for="trNote">Notiz zum ganzen Training (optional)</label><textarea id="trNote" placeholder="z. B. neuer Anlauf ausprobiert"></textarea></div>
+  <button class="btn" id="trSave">Training speichern</button>
+  <div class="saved" id="trMsg" role="status"></div>
+</section>
+
+<style>
+.list{display:grid}
+.it{padding:var(--ss) 0;border-bottom:1px solid var(--line)}
+.it .h{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.it .h b{font:500 22px/1.2 Oswald,sans-serif}
+.it .d{white-space:nowrap;color:var(--ink-soft);font-size:15px}
+.it ul{margin:6px 0 0;padding-left:18px}
+.it .acts{display:flex;gap:var(--sm);margin-top:4px}
+.it .acts button{min-height:44px;padding:0;border:0;background:none;cursor:pointer;text-decoration:underline;font-weight:500}
+.res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-items:center;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.res select{grid-column:1/-1}
+.res .x{min-height:48px;border-radius:999px;border:0;box-shadow:inset 0 0 0 1px var(--line);background:var(--paper);cursor:pointer}
+.sec{margin:var(--sl) 0 var(--sxs)}
+.panel{background:var(--lime);border-radius:var(--rm);padding:var(--sm);margin-bottom:var(--sm)}
+.panel input,.panel select{background:var(--paper)}
+.empty{padding:var(--ss) 0;color:var(--ink-soft)}
+details.hist summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-weight:500;text-decoration:underline}
+</style>
+<!-- WETTKÄMPFE -->
+<section class="view" id="v-comps" aria-label="Wettkämpfe">
+  <div class="pagehead"><button class="back" data-back>‹ Zurück</button><p class="eb">Saison</p><h1>Wettkämpfe</h1></div>
+  <button class="btn" id="cpNew">Wettkampf hinzufügen</button>
+  <div id="cpForm" class="panel form" hidden>
+    <h3 id="cpTitle" style="margin-bottom:var(--ss)">Wettkampf</h3>
+    <div class="f"><span class="l">Einzeldisziplinen oder Mehrkampf?</span><div class="seg" id="cpType"></div></div>
+    <div class="f"><label for="cpName">Name (optional)</label><input type="text" id="cpName" placeholder="z. B. Hallen-Kreismeisterschaft"></div>
+    <div class="row2 f"><div><label for="cpDate">Datum</label><input type="date" id="cpDate"></div><div id="cpD2w" hidden><label for="cpDate2">2. Tag</label><input type="date" id="cpDate2"></div></div>
+    <div class="f"><span class="l">Ist das ein wichtiger Wettkampf?</span><div class="seg" id="cpImp"></div><div class="hint">„Wichtig“ startet zwei Wochen vorher die Wettkampfvorbereitung.</div></div>
+    <div class="f"><span class="l">Disziplinen und Ergebnisse</span><div class="hint" style="margin:-4px 0 8px">Ergebnis leer lassen, solange der Wettkampf noch geplant ist. Zeiten z. B. 8,75 oder 2:31,40.</div><div id="cpRes"></div><button class="pill" id="cpAdd">+ Disziplin</button></div>
+    <div class="f" id="cpPtsW" hidden><label for="cpPts">Gesamtpunkte</label><input type="number" id="cpPts" inputmode="numeric"></div>
+    <button class="btn" id="cpSave">Speichern</button><button class="btn sec" id="cpCancel">Abbrechen</button>
+  </div>
+  <h3 class="sec">Kommende Wettkämpfe</h3><div class="list" id="cpFuture"></div>
+  <h3 class="sec">Deine Ergebnisse</h3><div class="list" id="cpPast"></div>
+</section>
+
+<!-- VERLAUF -->
+<section class="view" id="v-log" aria-label="Verlauf">
+  <div class="pagehead"><button class="back" data-back>‹ Zurück</button><p class="eb">Letzte drei Wochen</p><h1>Deine Einträge</h1></div>
+  <div class="list" id="logList"></div>
+</section>
+
+<!-- MEHR -->
+<section class="view" id="v-more" aria-label="Mehr">
+  <div class="pagehead"><button class="back" data-back>‹ Zurück</button><p class="eb">Mehr</p><h1>Einstellungen</h1></div>
+  <div class="f"><h3 style="margin-bottom:var(--ss)">Dein Profil</h3>
+    <div class="f"><label for="stName">Vorname</label><input type="text" id="stName" autocomplete="given-name"></div>
+    <div class="f"><label for="stYear">Jahrgang</label><input type="number" id="stYear" inputmode="numeric" min="2000" max="2020"><div class="hint" id="stAge"></div></div>
+    <div class="f"><span class="l">Wochenplan</span><div id="stPlan"></div></div>
+    <button class="btn" id="stSave">Speichern</button><div class="saved" id="stMsg" role="status"></div>
+  </div>
+  <div class="panel" id="seedCard"><p class="eb">Einmalig</p><h3>Deine Bestleistungen bis heute</h3>
+    <p class="small" style="color:var(--ink)">Damit die App erkennt, wann du deine Vorjahreswerte übertriffst. Daten sind nur ungefähr datiert; es zählt die Saison.</p>
+    <div class="list" id="seedList" style="margin:10px 0"></div>
+    <button class="btn" id="seedBtn">Übernehmen</button><div class="saved" id="seedMsg" role="status"></div>
+  </div>
+  <div class="f"><h3 class="sec" style="margin-top:0">Ideen für freie Tage</h3><div id="exList"></div></div>
+  <div class="f"><h3 class="sec">Deine Daten</h3>
+    <p class="muted" id="storeInfo">Deine Einträge werden gespeichert.</p>
+    <p class="l" style="font-weight:500;margin:var(--ss) 0 6px">Mit der Trainerin teilen</p>
+    <p class="small" style="margin:0 0 8px">Eine Tabelle mit allen Einträgen und Hinweisen, die sich in Excel oder Numbers öffnen lässt.</p>
+    <button class="btn sec" id="exCsv">Tabelle herunterladen</button>
+    <p class="l" style="font-weight:500;margin:var(--ss) 0 6px">Sicherungskopie</p>
+    <p class="small" style="margin:0 0 8px">Damit nichts verloren geht, wenn du das Gerät wechselst.</p>
+    <button class="btn sec" id="exJson">Kopie herunterladen</button>
+    <label class="btn sec" for="imFile">Kopie wiederherstellen</label><input type="file" id="imFile" accept=".json,application/json" hidden>
+    <div class="saved" id="exMsg" role="status"></div>
+    <textarea id="exFallback" hidden readonly aria-label="Exportdaten zum Kopieren"></textarea>
+    <p class="l" style="font-weight:500;margin:var(--sm) 0 6px">Neu anfangen</p>
+    <p class="small" style="margin:0 0 8px">Löscht alle Einträge, Wettkämpfe und Einstellungen. Lade vorher eine Kopie herunter, wenn du sie behalten willst.</p>
+    <button class="btn sec" id="wipe">Alle Daten löschen</button><div class="saved" id="wipeMsg" role="status"></div>
+  </div>
+  <div class="f"><h3 class="sec">Wie die App ihre Hinweise gibt</h3><p class="muted">Regelwerk <b id="ver"></b>. Die Hinweise sind Gesprächsanlässe für dich, deine Eltern und deine Trainerin – keine Diagnosen und keine Trainingsanweisungen. Deine Trainerin bleibt für den Trainingsplan verantwortlich.</p>
+    <p class="muted">Das vollständige Regelwerk liegt als Dokument bei deinen Eltern.</p></div>
+</section>
+</main>
+
+<style>
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--paper);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:4px 4px env(safe-area-inset-bottom);height:calc(var(--tab) + env(safe-area-inset-bottom));z-index:5}
+.tab{border:0;background:none;min-height:56px;cursor:pointer;font:500 12px/1.2 Roboto,Arial,sans-serif;color:var(--ink-soft);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.tab svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tab[aria-current=page]{color:var(--ink)}
+.tab[aria-current=page] svg{stroke-width:2.4}
+</style>
+<nav class="tabs" aria-label="Bereiche">
+  <button class="tab" data-go="heute" aria-current="page"><svg viewBox="0 0 24 24"><path d="M4 11l8-6 8 6v9H4z"/></svg>Heute</button>
+  <button class="tab" data-go="checkin"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-9.6A4 4 0 0 1 12 8a4 4 0 0 1 7 2.4C19 15.6 12 20 12 20z"/></svg>Check-in</button>
+  <button class="tab" data-go="training"><svg viewBox="0 0 24 24"><circle cx="14" cy="4.5" r="2"/><path d="M9 21l3-6 3 2v4M7 12l3-4 4 1 3 3M5 9l4-1"/></svg>Training</button>
+  <button class="tab" data-go="comps"><svg viewBox="0 0 24 24"><path d="M7 4h10v4a5 5 0 0 1-10 0zM12 13v4M8 20h8M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>Wettkämpfe</button>
+  <button class="tab" data-go="more"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Mehr</button>
+</nav>
+<script>
+/* Regel-Engine – Regelwerk v1.1. Reine Funktionen, keine Seiteneffekte.
+   Quelle aller IDs, Schwellen und Texte: Dokument "Trainings-App Regelwerk v1.1". */
+(function (root) {
+  'use strict';
+  const VERSION = 'v1.1';
+
+  // ---------- Kataloge (IDs stabil, nie löschen) ----------
+  const CATS = [
+    ['K01', 'Start & Beschleunigung'], ['K02', 'Topspeed'], ['K03', 'Tempo & Schnelligkeitsausdauer'],
+    ['K04', 'Staffel & Stabwechsel'], ['K05', 'Weitsprung-Anlauf'], ['K06', 'Weitsprung-Absprung & Landung'],
+    ['K07', 'Sprungkraft'], ['K08', 'Lauf-ABC & Koordination'], ['K09', 'Krafttraining'],
+    ['K10', 'Rumpf, Fuß & Vorbeugung'], ['K11', 'Beweglichkeit & Mobilität'], ['K12', 'Wettkampf'],
+    ['K13', 'Hürden'], ['K14', 'Hochsprung'], ['K15', 'Kugel'], ['K16', 'Speer'], ['K17', '800 m & Tempodauer']
+  ];
+  const REGIONS = [
+    ['B01', 'Ferse'], ['B02', 'Fuß/Mittelfuß'], ['B03', 'Achillessehne'], ['B04', 'Schienbein'],
+    ['B05', 'Knie vorne'], ['B06', 'Oberschenkel hinten'], ['B07', 'Oberschenkel vorne'], ['B08', 'Leiste/Hüfte'],
+    ['B09', 'Rücken'], ['B10', 'Sonstiges'], ['B11', 'Schulter'], ['B12', 'Ellbogen']
+  ];
+  // t: true = Zeit (kleiner besser); wind: Windmessung im Freien; age: Gerät/Höhe hängt von Altersklasse ab
+  const DISCS = [
+    ['D60', '60 m', { t: 1 }], ['D100', '100 m', { t: 1, wind: 1 }], ['D200', '200 m', { t: 1, wind: 1 }],
+    ['WEIT', 'Weitsprung', { wind: 1 }], ['ST4', '4×100 m', { t: 1 }], ['H60', '60 m Hürden', { t: 1, age: 1 }],
+    ['H100', '100 m Hürden', { t: 1, wind: 1, age: 1 }], ['HOCH', 'Hochsprung', {}],
+    ['KUGEL', 'Kugel', { age: 1 }], ['SPEER', 'Speer', { age: 1 }], ['D800', '800 m', { t: 1 }]
+  ];
+  const MK = { MK5: { name: 'Fünfkampf', discs: ['H60', 'HOCH', 'KUGEL', 'WEIT', 'D800'] },
+               MK7: { name: 'Siebenkampf', discs: ['H100', 'HOCH', 'KUGEL', 'D200', 'WEIT', 'SPEER', 'D800'] } };
+  const MAIN = { D60: [0.25, 0.15], D100: [0.4, 0.3], D200: [0.6, 0.4], WEIT: [0.30, 0.20] }; // [R06 Abfall, R31 Konstanz]
+  const JUMP_CATS = ['K05', 'K06', 'K07', 'K14'];
+
+  const EX = [
+    ['E-MOB-01', 'Hüftbeuger-Dehnung im Halbkniestand', '2×45 s je Seite', '4 min', ['B08']],
+    ['E-MOB-02', 'Ausfallschritt mit Rotation („World’s greatest stretch“)', '5 je Seite', '4 min', ['B08', 'B09']],
+    ['E-MOB-03', '90/90-Hüftrotation im Sitz', '8 je Seite', '3 min', ['B08']],
+    ['E-MOB-04', 'Knie zur Wand (Sprunggelenk)', '10 je Seite', '3 min', ['B03', 'B01']],
+    ['E-MOB-05', 'Brustwirbelsäulen-Rotation im Vierfüßlerstand', '8 je Seite', '3 min', ['B09', 'B11']],
+    ['E-MOB-06', 'Beinpendel vor/zurück und seitlich', '10 je Richtung', '3 min', ['B08', 'B06']],
+    ['E-PRA-01', 'Langsames Fersenheben beidbeinig', '3×12', '5 min', ['B01', 'B02', 'B03']],
+    ['E-PRA-02', 'Einbeiniges Wadenheben halten', '3×30 s', '4 min', ['B01', 'B02', 'B03']],
+    ['E-PRA-03', '„Kurzer Fuß“ (Fußgewölbe aktivieren)', '3×10×5 s', '4 min', ['B02']],
+    ['E-PRA-04', 'Seitstütz', '3×20–30 s je Seite', '4 min', ['B09', 'B11', 'B12']],
+    ['E-PRA-05', 'Einbeinige Hüftbrücke', '3×10 je Seite', '5 min', ['B06', 'B09']],
+    ['E-PRA-06', 'Wandsitz', '3×30 s', '3 min', ['B05', 'B07']],
+    ['E-PRA-07', 'Hüftbrücke mit Fersen auf Stuhl', '3×8', '4 min', ['B06', 'B09']],
+    ['E-KOO-01', 'Einbeinstand mit Kopfdrehen oder Augen zu', '3×30 s je Seite', '4 min', ['B02', 'B03']],
+    ['E-KOO-02', 'Sprint-Armarbeit im Stand vor dem Spiegel', '3×20 s', '3 min', ['B11']],
+    ['E-KOO-03', 'Langsamer Fußgelenkslauf im Gehen', '4×15 m', '4 min', ['B02', 'B03', 'B01']],
+    ['E-KOO-04', 'Schrittmuster im Gehen (Leiter oder Kreidelinien)', 'locker', '5 min', ['B02']],
+    ['E-KOO-05', 'Ball prellen oder fangen im Einbeinstand', 'locker', '5 min', ['B02', 'B11', 'B12']],
+    ['E-KOO-06', 'Rückwärtsgehen auf einer Linie', 'locker', '3 min', []],
+    ['E-TEC-01', 'Anlaufrhythmus vorstellen und die letzten Schritte mitzählen', '–', '5 min', []],
+    ['E-TEC-02', 'Vorletzten Schritt im Gehen imitieren (lang–kurz, flach)', '4×10 m', '5 min', ['B02', 'B03', 'B01']],
+    ['E-TEC-03', 'Absprung-Imitation im Gehen mit Knie- und Armeinsatz, ohne Sprung', '3×6', '4 min', ['B05', 'B03']],
+    ['E-TEC-04', 'Startstellung einnehmen und Körpervorlage halten', '5×10 s', '3 min', ['B11', 'B12']],
+    ['E-TEC-05', 'Stabübergabe trocken mit Kommando, im Stand oder Gehen', 'locker', '5 min', []],
+    ['E-TEC-06', 'Eigene Sprungvideos ansehen und einen Punkt notieren', '–', '10 min', []],
+    ['E-REG-01', 'Spaziergang', '–', '20–30 min', []],
+    ['E-REG-02', 'Ruhige Atemübung mit langem Ausatmen', '–', '5 min', []],
+    ['E-REG-03', 'Faszienrolle sanft für Oberschenkel und Wade', '–', '5–8 min', ['B06', 'B07']],
+    ['E-REG-04', 'Sehr lockeres Radfahren oder Schwimmen', '–', '15–20 min', ['B11']],
+    ['E-REG-05', 'Beine hochlegen und entspannen', '–', '10 min', []],
+    ['E-REG-06', '30 Minuten vor dem Schlafen ohne Bildschirm', '–', '30 min', []],
+    ['E-NEB-01', 'Hürdensitz-Mobilität im Wechsel', '2×8 je Seite', '4 min', ['B08', 'B05']],
+    ['E-NEB-02', 'Nachziehbein-Imitation an der Wand, langsam', '3×8 je Seite', '4 min', ['B08']],
+    ['E-NEB-03', 'Speer-Abwurfposition halten, Schattenwurf mit Handtuch', '3×6', '4 min', ['B09', 'B11', 'B12']],
+    ['E-NEB-04', 'Kugel-Standstoß als Imitation ohne Gerät', '3×6', '3 min', ['B09', 'B11', 'B12']],
+    ['E-NEB-05', 'Hochsprung-Bogen im Gehen mit Absprung-Imitation, ohne Sprung', '4× je Seite', '4 min', ['B05', 'B08']],
+    ['E-NEB-06', 'Schulter-Außenrotation mit leichtem Theraband', '2×12 je Seite', '4 min', ['B09', 'B11', 'B12']]
+  ].map(([id, name, amount, dur, regions]) => ({ id, name, amount, dur, regions }));
+
+  // Regeln: Typ W Warnung, T Trainingstag, F freier Tag, L Lob. prio: 1 = höchste innerhalb des Typs.
+  const RULES = {
+    R01: ['W', 5, 'Du hast {when} Schmerzen eingetragen ({region}). Erzähl deinen Eltern davon und sag deiner Trainerin vor der Einheit Bescheid. Bei Schmerzen ist Pause die stärkere Entscheidung.'],
+    R02: ['W', 2, 'Dein/e {region} meldet sich jetzt schon öfter. Sprich heute mit deinen Eltern darüber und besprecht im Training, was du bis dahin weglässt.'],
+    R03: ['W', 1, 'Schmerzen an {region} nehmen Profis sofort ernst. Sprich bitte heute noch mit deinen Eltern und besprecht im Training, wie du bis dahin ohne Sprints und Sprünge trainierst.'],
+    R04: ['W', 3, '{region} meldet sich nach dem Springen – gut, dass du so aufmerksam bist. Erzähl es deinen Eltern und besprecht im Training, wie viele Sprünge gerade passen.'],
+    R33: ['W', 4, 'Schulter, Ellbogen oder Rücken melden sich nach dem Werfen. Erzähl es deinen Eltern und besprecht im Training, wie du bis dahin ohne Werfen trainierst.'],
+    R06: ['W', 6, 'Müdigkeit, Beschwerden und schwankende Ergebnisse auf einmal – dein Körper bittet um Aufmerksamkeit. Setz dich bitte bald mit deinen Eltern zusammen und erzähl auch deiner Trainerin davon.'],
+    R05: ['W', 7, 'Deine Energie ist seit ein paar Tagen niedrig – ein wertvolles Signal. Erzähl es deinen Eltern und deiner Trainerin, dann könnt ihr die nächste Einheit gut anpassen.'],
+    R11: ['W', 8, 'Du hast diese Woche kaum Pause gemacht. Ruhetage sind die Tage, an denen dein Training wirkt – gönn dir mindestens einen ganz freien Tag.'],
+    R08: ['W', 9, 'Deine letzten drei Einheiten waren alle sehr hart. Damit sie wirken, braucht dein Körper jetzt Erholung – sag deiner Trainerin vor der nächsten Einheit, wie es dir geht.'],
+    R09: ['W', 10, 'Diese Woche war deutlich mehr los als sonst. Erzähl deiner Trainerin, wie es dir damit geht – so bleibt die Balance stimmig.'],
+    R10: ['W', 11, 'Zuletzt war es anstrengend und lief trotzdem nicht rund. Das ist meist Müdigkeit, kein Rückschritt – sprich mit deiner Trainerin darüber.'],
+    R07: ['W', 12, 'Schlaf ist dein bestes Erholungstraining – zuletzt waren es im Schnitt unter 8 Stunden. Früher ins Bett bringt dir mehr als jede Extraeinheit.'],
+    R19: ['T', 1, 'Gestern war Wettkampf! Erzähl deiner Trainerin, wie es lief, und besprecht, wie intensiv du heute trainierst – Erholung gehört zum Wettkampf dazu.'],
+    R17: ['T', 2, 'Dein wichtiger Wettkampf kommt – jetzt zählt Frische. Besprecht, wie ihr die Wiederholungen reduziert und das gewohnte Tempo haltet. Neues hebst du dir für danach auf.'],
+    R18: ['T', 3, 'Du hattest zuletzt viele Sprünge – deine Sehnen freuen sich über eine Pause. Besprecht, wie die nächste Einheit ohne Sprünge aussehen kann.'],
+    R36: ['T', 3, 'Vor dem Mehrkampf darfst du die harten 800-m-Einheiten weglassen – besprecht, wie ihr die Einheit stattdessen gestaltet.'],
+    R12: ['T', 4, 'Am Absprung bleibst du dran – super. Besprecht, wie ihr ein paar Kurzanlauf-Sprünge mit Fokus auf den vorletzten Schritt einbauen könnt.'],
+    R13: ['T', 5, 'Besprecht, wie ihr deinen Anlauf neu einmesst und eine Kontrollmarke setzt – ein sicherer Anlauf bringt dein Tempo aufs Brett.'],
+    R14: ['T', 6, 'Besprecht, wie ihr die Wechsel bei voller Geschwindigkeit übt und eure Ablaufmarke prüft – da steckt für euer Team noch Zeit drin.'],
+    R15: ['T', 7, 'Du kannst im Aufwärmen Übungen zur Körpervorlage einbauen. Besprecht, wie ihr Starts mit vollen Pausen ins Training holt.'],
+    R16: ['T', 8, 'Besprecht, wann ihr wieder kurze, schnelle Sprints mit langer Pause macht – die halten deine Schnelligkeit frisch.'],
+    R20: ['T', 9, 'Schlag vor, im Aufwärmen 5–10 Minuten Fuß-, Waden- und Hüftübungen einzubauen – kleiner Aufwand, viel Schutz für deine Beine.'],
+    R34: ['T', 10, 'Dein Mehrkampf kommt bald! Besprecht, wie ihr kurz die Wurftechnik auffrischt – wenige Würfe, Fokus Technik.'],
+    R35: ['T', 11, 'Besprecht, wie ihr vor dem Mehrkampf ein paar Hürden für den Rhythmus einbaut.'],
+    R22: ['F', 1, 'Heute ist Erholungstag. Lass alles weg, was wehtut, und sprich mit deinen Eltern über die Beschwerden.'],
+    R25: ['F', 2, 'Bald ist Wettkampf! Heute höchstens 10 Minuten lockere Mobilität – du sammelst Kraft für den großen Tag.'],
+    R23: ['F', 3, 'Gestern war hart – heute ist Erholung dein Training, z. B. {ex}.'],
+    R24: ['F', 4, 'Wenn du magst: {ex}, ganz locker und ohne Sprünge.'],
+    R21: ['F', 5, 'Heute ist frei. Wenn du Lust hast: {ex}, höchstens 20 Minuten. Nur ausruhen zählt genauso als erledigt.'],
+    R30: ['L', 1, 'Danke, dass du deine Beschwerden ehrlich eingetragen und das Training angepasst hast – genau das machen kluge Athletinnen.'],
+    R26: ['L', 2, 'Neue Saisonbestleistung über {disc}: {value}! Darin steckt deine Arbeit an {cat}.'],
+    R37: ['L', 2, 'Neue Bestleistung im {mk}: {value} Punkte! Am meisten zugelegt hast du in {disc}.'],
+    R32: ['L', 3, 'Über {disc} bist du jetzt besser als in der ganzen letzten Saison – das ist Entwicklung über Jahre, die du dir erarbeitet hast.'],
+    R27: ['L', 4, '{cat} läuft seit ein paar Wochen viel besser als vorher – dein Dranbleiben zahlt sich aus.'],
+    R38: ['L', 5, 'Im Mehrkampf hattest du eine Bestleistung in {disc} – auch wenn es insgesamt nicht für eine neue Punktzahl gereicht hat.'],
+    R31: ['L', 6, 'Deine letzten Wettkämpfe über {disc} waren sehr konstant – ein Zeichen, dass deine Technik stabil wird.'],
+    R29: ['L', 7, 'Du hast nach harten Einheiten deine freien Tage wirklich frei gelassen – genau so wirkt Training.'],
+    R28: ['L', 8, 'Du hast vier Wochen lang fast jede Einheit eingetragen. So können du und deine Trainerin viel besser sehen, was dir guttut.']
+  };
+  const LOB_PAUSE = { R30: 28, R26: 14, R37: 28, R32: 9999, R27: 28, R38: 0, R31: 42, R29: 28, R28: 28 };
+
+  // ---------- Datum ----------
+  const dn = s => { const [y, m, d] = s.split('-').map(Number); return Date.UTC(y, m - 1, d) / 864e5; };
+  const ds = n => new Date(n * 864e5).toISOString().slice(0, 10);
+  const add = (s, k) => ds(dn(s) + k);
+  const dow = s => new Date(dn(s) * 864e5).getUTCDay();
+  const WDN = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
+  const between = (s, a, b) => s >= a && s <= b;
+  const season = s => { const y = +s.slice(0, 4), m = +s.slice(5, 7);
+    return m >= 11 ? `H${y}/${y + 1}` : m <= 3 ? `H${y - 1}/${y}` : `F${y}`; };
+  const prevSeason = k => k[0] === 'H' ? `H${+k.slice(1, 5) - 1}/${+k.slice(1, 5)}` : `F${+k.slice(1) - 1}`;
+
+  const catName = id => (CATS.find(c => c[0] === id) || [id, id])[1];
+  const regName = id => (REGIONS.find(c => c[0] === id) || [id, id])[1];
+  const disc = id => DISCS.find(d => d[0] === id) || [id, id, {}];
+  const fmtVal = (id, v) => {
+    if (v == null || isNaN(v)) return '–';
+    if (id === 'D800' && v >= 60) { const m = Math.floor(v / 60), s = (v - m * 60).toFixed(2).padStart(5, '0'); return `${m}:${s.replace('.', ',')} min`; }
+    return disc(id)[2].t ? v.toFixed(2).replace('.', ',') + ' s' : v.toFixed(2).replace('.', ',') + ' m';
+  };
+  const better = (id, a, b) => disc(id)[2].t ? a < b : a > b;
+  const ageClass = (birthYear, date) => { if (!birthYear) return 'U18'; const a = +date.slice(0, 4) - birthYear; return a <= 15 ? 'U16' : a <= 17 ? 'U18' : a <= 19 ? 'U20' : 'Frauen'; };
+
+  // ---------- Hilfen über den Zustand ----------
+  function ctx(state, today) {
+    const plan = state.settings && state.settings.plan || { 1: 'bahn', 3: 'bahn', 5: 'bahn', 6: 'kraft' };
+    const isBahn = s => plan[dow(s)] === 'bahn';
+    const isFree = s => !plan[dow(s)];
+    const ci = Object.entries(state.checkins || {}).filter(([d]) => d <= today).sort((a, b) => a[0] < b[0] ? 1 : -1);
+    const tr = Object.entries(state.trainings || {}).filter(([d]) => d <= today).sort((a, b) => a[0] < b[0] ? 1 : -1);
+    const comps = (state.comps || []).slice().sort((a, b) => a.date < b.date ? -1 : 1);
+    const real = comps.filter(c => !c.history);
+    const days = c => c.date2 ? [c.date, c.date2] : [c.date];
+    const lastDay = c => c.date2 || c.date;
+    const firstData = [...ci, ...tr].map(e => e[0]).sort()[0] || null;
+    const dataDays = firstData ? dn(today) - dn(firstData) : 0;
+    let nextBahn = today;
+    if (!isBahn(today) || (state.trainings || {})[today]) { nextBahn = add(today, 1); while (!isBahn(nextBahn)) nextBahn = add(nextBahn, 1); }
+    // Ergebnisliste: jede Leistung einzeln
+    const results = [];
+    for (const c of comps) for (const r of c.results || []) if (r.value != null && !isNaN(r.value))
+      results.push({ comp: c, date: c.date, disc: r.disc, value: +r.value, wind: r.wind == null || r.wind === '' ? null : +r.wind,
+        inMK: !!MK[c.type], season: season(c.date), age: ageClass(state.settings && state.settings.birthYear, c.date) });
+    return { state, today, plan, isBahn, isFree, ci, tr, comps, real, days, lastDay, dataDays, nextBahn, results };
+  }
+  const ciIn = (c, a, b) => c.ci.filter(([d]) => between(d, a, b));
+  const trIn = (c, a, b) => c.tr.filter(([d]) => between(d, a, b));
+  const hasCats = (t, cats) => Object.keys(t.cats || {}).some(k => cats.includes(k));
+  const legal = r => r.wind == null || r.wind <= 2.0;
+  const jumpComp = c => !!MK[c.type] || (c.results || []).some(r => r.disc === 'WEIT' || r.disc === 'HOCH') || (c.discs || []).some(d => d === 'WEIT' || d === 'HOCH');
+  const jumpDays = (c, a, b) => {
+    const s = new Set(trIn(c, a, b).filter(([, t]) => hasCats(t, JUMP_CATS)).map(e => e[0]));
+    for (const cp of c.real) if (jumpComp(cp)) for (const d of c.days(cp)) if (between(d, a, b)) s.add(d);
+    return [...s].sort();
+  };
+  const ratings = (c, cat, a, b) => { let up = 0, down = 0;
+    for (const [, t] of trIn(c, a, b)) { const v = (t.cats || {})[cat]; if (v === 'up') up++; else if (v === 'down') down++; }
+    return { up, down, n: up + down }; };
+
+  // ---------- Saisonphase ----------
+  function phase(state, today) {
+    const c = ctx(state, today);
+    const all = c.real;
+    for (const cp of all) { const ds_ = c.days(cp); if (ds_.includes(today) || add(c.lastDay(cp), 1) === today) return 'P6'; }
+    const fut = all.filter(cp => cp.date > today), past = all.filter(cp => c.lastDay(cp) < today);
+    const next = fut[0], last = past[past.length - 1];
+    const dNext = next ? dn(next.date) - dn(today) : null, dLast = last ? dn(today) - dn(c.lastDay(last)) : null;
+    if (fut.some(cp => cp.important && dn(cp.date) - dn(today) <= 14)) return 'P5';
+    if (dLast != null && dLast <= 21 && dNext != null && dNext <= 21) return 'P4';
+    if (dLast != null && dLast >= 1 && dLast <= 28 && !(dNext != null && dNext <= 56)) return 'P1';
+    if (dNext != null && dNext >= 15 && dNext <= 42) return 'P3';
+    if (dNext != null && dNext > 42) return 'P2';
+    return 'P0';
+  }
+  const PHASES = { P0: 'Noch kein Wettkampf geplant', P1: 'Übergang', P2: 'Allgemeine Vorbereitung', P3: 'Spezielle Vorbereitung',
+    P4: 'Wettkampfphase', P5: 'Unmittelbare Wettkampfvorbereitung', P6: 'Erholung nach dem Wettkampf' };
+
+  // ---------- Warnungen ----------
+  function painRegions(c, a, b) { const m = {}; for (const [d, x] of ciIn(c, a, b)) if (x.pain) for (const r of x.regions || []) (m[r] = m[r] || []).push(d); return m; }
+  function warnings(c) {
+    const T = c.today, out = [];
+    const w = (id, vars, sig) => out.push({ id, vars: vars || {}, sig: sig || add(T, -((dow(T) + 6) % 7)) });
+    const lastPain = (regs, a) => { const e = ciIn(c, a, T).find(([, x]) => x.pain && (!regs || (x.regions || []).some(r => regs.includes(r)))); return e ? e[0] : T; };
+    // R01: gilt nur, solange der jüngste Check-in im Fenster noch Schmerz meldet
+    const win = ciIn(c, add(c.nextBahn, -2), T);
+    if (win.length && win[0][1].pain && !win[0][1].painFree) {
+      const d = win[0][0], dd = dn(T) - dn(d);
+      w('R01', { region: (win[0][1].regions || []).map(regName).join(', '), when: dd === 0 ? 'heute' : dd === 1 ? 'gestern' : 'am ' + WDN[dow(d)] }, d);
+    }
+    // R02
+    const p14 = painRegions(c, add(T, -13), T);
+    const r02 = Object.keys(p14).filter(r => p14[r].length >= 3);
+    if (r02.length) w('R02', { region: r02.map(regName).join(', ') }, lastPain(r02, add(T, -13)));
+    // R03
+    const p7 = painRegions(c, add(T, -6), T);
+    const r03 = ['B02', 'B04', 'B08'].filter(r => (p7[r] || []).length >= 2);
+    if (r03.length) w('R03', { region: r03.map(regName).join(', ') }, lastPain(r03, add(T, -6)));
+    // R04: Schmerz B05/B03/B01 in den letzten 3 Tagen, Sprunginhalte in den 7 Tagen davor
+    for (const [d, x] of ciIn(c, add(T, -2), T)) {
+      const rs = (x.pain ? x.regions || [] : []).filter(r => ['B05', 'B03', 'B01'].includes(r));
+      if (rs.length && jumpDays(c, add(d, -7), add(d, -1)).length) { w('R04', { region: rs.map(regName).join(', ') }, d); break; }
+    }
+    // R33
+    const r33 = ['B11', 'B12', 'B09'].filter(r => (p7[r] || []).length >= 2);
+    if (r33.length) { const lastD = r33.map(r => p7[r][0]).sort().pop();
+      if (trIn(c, add(lastD, -7), lastD).some(([, t]) => hasCats(t, ['K15', 'K16']))) w('R33', {}, lastD); }
+    // R05
+    const last4 = c.ci.filter(([d]) => d >= add(T, -9)).slice(0, 4);
+    if (last4.length >= 3 && last4.filter(([, x]) => x.energy != null && x.energy <= 2).length >= 3) w('R05');
+    // R06
+    const last8 = c.ci.filter(([d]) => d >= add(T, -20)).slice(0, 8);
+    if (last8.filter(([, x]) => x.energy != null && x.energy <= 2).length >= 4) {
+      let a = false; for (let k = 0; k < 28 && !a; k++) { const sub = ctx(c.state, add(T, -k)); const ws = basicPain(sub); a = ws.includes('R02') || ws.includes('R03'); }
+      const b = drop(c); const sl = c.ci.slice(0, 6).map(([, x]) => x.sleep).filter(v => v != null);
+      const cc = sl.length >= 4 && sl.reduce((s, v) => s + v, 0) / sl.length < 7;
+      if (a || b || cc) w('R06');
+    }
+    // R11
+    const tr7 = trIn(c, add(T, -6), T);
+    const monday = add(T, -((dow(T) + 6) % 7));
+    const freeHard = trIn(c, monday, T).filter(([d, t]) => c.isFree(d) && (t.rpe || 0) >= 5).length;
+    if (tr7.length >= 6 || freeHard >= 2) w('R11');
+    // R08
+    const l3 = c.tr.filter(([d]) => d >= add(T, -13)).slice(0, 3);
+    if (l3.length === 3 && l3.every(([, t]) => (t.rpe || 0) >= 8)) w('R08');
+    // R09
+    if (c.dataDays >= 28 && phase(c.state, T) !== 'P0') {
+      const load = (a, b) => trIn(c, a, b).reduce((s, [, t]) => s + (t.rpe || 0) * (t.min || 0), 0);
+      const now = load(add(T, -6), T), prev = [1, 2, 3].map(k => load(add(T, -6 - 7 * k), add(T, -7 * k)));
+      const mean = prev.reduce((s, v) => s + v, 0) / 3;
+      if (mean > 0 && now >= 1.5 * mean) w('R09');
+    }
+    // R10
+    const b3 = c.tr.filter(([d]) => c.isBahn(d) && d >= add(T, -20)).slice(0, 3);
+    if (b3.length === 3) { const downs = b3.reduce((s, [, t]) => s + Object.values(t.cats || {}).filter(v => v === 'down').length, 0);
+      const avg = b3.reduce((s, [, t]) => s + (t.rpe || 0), 0) / 3; if (downs >= 4 && avg >= 7) w('R10'); }
+    // R07
+    const sl4 = c.ci.filter(([d]) => d >= add(T, -9)).slice(0, 4).map(([, x]) => x.sleep).filter(v => v != null);
+    if (sl4.length >= 3 && sl4.reduce((s, v) => s + v, 0) / sl4.length < 8) w('R07');
+    // Schmerz-Muster gelten als abgeklungen, wenn der jüngste Check-in danach schmerzfrei meldet
+    const latest = c.ci[0];
+    if (latest && (!latest[1].pain || latest[1].painFree))
+      for (const x of out) if (['R02', 'R03', 'R04', 'R33'].includes(x.id) && latest[0] >= x.sig) x.resolved = latest[0];
+    return out;
+  }
+  function basicPain(c) { // nur R02/R03 für den Rückblick in R06
+    const out = [], T = c.today; const p14 = painRegions(c, add(T, -13), T), p7 = painRegions(c, add(T, -6), T);
+    if (Object.values(p14).some(v => v.length >= 3)) out.push('R02');
+    if (['B02', 'B04', 'B08'].some(r => (p7[r] || []).length >= 2)) out.push('R03');
+    return out;
+  }
+  function seasonBest(c, discId, seasonKey, beforeDate, age) {
+    let best = null;
+    for (const r of c.results) if (r.disc === discId && r.season === seasonKey && legal(r) && (!beforeDate || r.date < beforeDate) && (!age || !disc(discId)[2].age || r.age === age))
+      if (best == null || better(discId, r.value, best)) best = r.value;
+    return best;
+  }
+  function drop(c) { // R06(b): 2 Wettkämpfe in Folge schlechter als SB um mehr als die typische Schwankung
+    for (const id of Object.keys(MAIN)) {
+      const rs = c.results.filter(r => r.disc === id && !r.comp.history && legal(r) && r.date <= c.today && r.date >= add(c.today, -42)).slice(-2);
+      if (rs.length < 2) continue;
+      const sb = seasonBest(c, id, rs[1].season); if (sb == null) continue;
+      const worse = r => disc(id)[2].t ? r.value - sb > MAIN[id][0] : sb - r.value > MAIN[id][0];
+      if (rs.every(worse)) return true;
+    }
+    return false;
+  }
+
+  // ---------- Trainingstag ----------
+  function trainingHints(c, ph) {
+    const T = c.today, NB = c.nextBahn, out = [];
+    const h = (id, vars) => out.push({ id, vars: vars || {} });
+    const lastComp = c.real.filter(cp => c.lastDay(cp) <= T).map(c.lastDay).sort().pop();
+    if (lastComp && dn(NB) - dn(lastComp) === 1) h('R19');
+    if (ph === 'P5' && c.real.some(cp => cp.important && dn(cp.date) > dn(NB) && dn(cp.date) - dn(NB) <= 10)) h('R17');
+    const jd = jumpDays(c, add(T, -6), T);
+    if (jd.length >= 3 || jd.some((d, i) => i > 0 && dn(d) - dn(jd[i - 1]) === 1)) h('R18');
+    const mkSoon = (n, imp) => c.real.some(cp => MK[cp.type] && cp.date > T && dn(cp.date) - dn(T) <= n && (!imp || cp.important));
+    if (ph === 'P5' && mkSoon(10, true) && trIn(c, add(T, -6), T).some(([, t]) => (t.cats || {}).K17 !== undefined && (((t.int || {}).K17 != null ? t.int.K17 : t.rpe) || 0) >= 8)) h('R36');
+    const P25 = ['P2', 'P3', 'P4', 'P5'].includes(ph);
+    if (P25 && ratings(c, 'K06', add(T, -20), T).down >= 3) h('R12');
+    if (P25 && ratings(c, 'K05', add(T, -20), T).down >= 3) h('R13');
+    if (P25) { const k4 = c.tr.filter(([, t]) => (t.cats || {}).K04 !== undefined).slice(0, 3);
+      if (k4.filter(([, t]) => t.cats.K04 === 'down').length >= 2) h('R14'); }
+    if (P25 && ratings(c, 'K01', add(T, -20), T).down >= 3) h('R15');
+    const enough = c.dataDays >= 14;
+    if (enough && ['P3', 'P4'].includes(ph) && !trIn(c, add(T, -13), T).some(([, t]) => hasCats(t, ['K01', 'K02']))) h('R16');
+    if (enough && !trIn(c, add(T, -13), T).some(([, t]) => hasCats(t, ['K10']))) h('R20');
+    if (enough && ['P3', 'P5'].includes(ph) && mkSoon(21) && !trIn(c, add(T, -27), T).some(([, t]) => hasCats(t, ['K15', 'K16']))) h('R34');
+    if (enough && ['P3', 'P5'].includes(ph) && mkSoon(21) && !trIn(c, add(T, -27), T).some(([, t]) => hasCats(t, ['K13']))) h('R35');
+    return out;
+  }
+
+  // ---------- Freier Tag ----------
+  function pickExercise(c, groups, seed) {
+    const p7 = painRegions(c, add(c.today, -6), c.today); const hurt = Object.keys(p7);
+    const pool = EX.filter(e => groups.some(g => e.id.startsWith(g)) && !e.regions.some(r => hurt.includes(r)));
+    if (!pool.length) return EX.find(e => e.id === 'E-REG-02');
+    return pool[(dn(c.today) + (seed || 0)) % pool.length];
+  }
+  function freeHints(c, ph, act, trainingFired7) {
+    const T = c.today, out = [];
+    const painW = act.some(id => ['R01', 'R02', 'R03', 'R04', 'R33'].includes(id));
+    const loadW = act.some(id => ['R05', 'R06', 'R07', 'R08', 'R09', 'R10', 'R11'].includes(id));
+    if (painW) return [{ id: 'R22', vars: {} }];
+    if (ph === 'P5' && c.real.some(cp => cp.date > T && dn(cp.date) - dn(T) <= 2)) out.push({ id: 'R25', vars: {} });
+    const y = add(T, -1), yt = (c.state.trainings || {})[y];
+    if ((yt && (yt.rpe || 0) >= 8) || c.real.some(cp => c.days(cp).includes(y)) || loadW) { const e = pickExercise(c, ['E-REG']); out.push({ id: 'R23', vars: { ex: e.name }, ex: e }); }
+    if (loadW) return out;
+    if (['P2', 'P3', 'P4'].includes(ph) && trainingFired7 && !act.length) { const e = pickExercise(c, ['E-TEC']); out.push({ id: 'R24', vars: { ex: e.name }, ex: e }); }
+    const groups = ['E-MOB', 'E-PRA', 'E-KOO']; if (c.real.some(cp => MK[cp.type] && cp.date > T && dn(cp.date) - dn(T) <= 21)) groups.push('E-NEB');
+    const e = pickExercise(c, groups); out.push({ id: 'R21', vars: { ex: e.name }, ex: e });
+    return out;
+  }
+
+  // ---------- Lob ----------
+  function topCat(c, date) { const m = {}; for (const [, t] of trIn(c, add(date, -27), date)) for (const [k, v] of Object.entries(t.cats || {})) if (v === 'up' && k !== 'K12') m[k] = (m[k] || 0) + 1;
+    const k = Object.keys(m).sort((a, b) => m[b] - m[a])[0]; return k ? catName(k) : 'deinem Training'; }
+  function lobCandidates(c, ph) {
+    const T = c.today, out = [];
+    const L = (id, key, vars, date) => out.push({ id, key: key || id, vars: vars || {}, date: date || T });
+    // R30
+    for (const [d, x] of ciIn(c, add(T, -14), T)) if (x.pain) {
+      const nt = c.tr.slice().reverse().find(([td]) => td >= d && c.isBahn(td));
+      if (nt && dn(T) - dn(nt[0]) <= 7 && ((nt[1].rpe || 10) <= 5 || !hasCats(nt[1], JUMP_CATS))) { L('R30', 'R30', {}, nt[0]); break; }
+    }
+    // Wettkampf-Lob (Fenster 14 Tage = Nachholen)
+    const recent = c.results.filter(r => !r.comp.history && r.date <= T && dn(T) - dn(r.date) <= 14);
+    for (const r of recent) {
+      if (r.inMK || !legal(r)) continue;
+      const prevSame = seasonBest(c, r.disc, r.season, r.date, r.age);
+      const prevSeasonSB = seasonBest(c, r.disc, prevSeason(r.season), null, r.age);
+      const firstBeat = prevSeasonSB != null && better(r.disc, r.value, prevSeasonSB) && !(prevSame != null && better(r.disc, prevSame, prevSeasonSB));
+      if (firstBeat) L('R32', `R32:${r.disc}:${r.season}`, { disc: disc(r.disc)[1] }, r.date);
+      else if (prevSame != null && better(r.disc, r.value, prevSame)) L('R26', `R26:${r.disc}`, { disc: disc(r.disc)[1], value: fmtVal(r.disc, r.value), cat: topCat(c, r.date) }, r.date);
+    }
+    for (const cp of c.real.filter(cp => MK[cp.type] && cp.date <= T && dn(T) - dn(c.lastDay(cp)) <= 14)) {
+      const age = ageClass(c.state.settings && c.state.settings.birthYear, cp.date);
+      const prev = c.real.filter(o => o.type === cp.type && o.date < cp.date && o.points && ageClass(c.state.settings && c.state.settings.birthYear, o.date) === age);
+      const prevBest = Math.max(0, ...prev.map(o => +o.points));
+      if (cp.points && prev.length && +cp.points > prevBest) {
+        const last = prev[prev.length - 1]; let bestD = null, gain = -1;
+        for (const r of cp.results || []) { const o = (last.results || []).find(x => x.disc === r.disc); if (o && r.points != null && o.points != null && r.points - o.points > gain) { gain = r.points - o.points; bestD = r.disc; } }
+        L('R37', `R37:${cp.type}`, { mk: MK[cp.type].name, value: cp.points, disc: bestD ? disc(bestD)[1] : '' }, cp.date);
+      } else {
+        const pbs = (cp.results || []).filter(r => r.value != null && legalR(r)).filter(r => {
+          const prevAll = c.results.filter(x => x.disc === r.disc && x.date < cp.date && legal(x) && (!disc(r.disc)[2].age || x.age === age));
+          return prevAll.length && prevAll.every(x => better(r.disc, +r.value, x.value));
+        });
+        if (pbs.length) L('R38', `R38:${cp.id || cp.date}`, { disc: pbs.map(r => disc(r.disc)[1]).join(', ') }, cp.date);
+      }
+    }
+    // R27
+    for (const [k] of CATS) { if (k === 'K12') continue;
+      const a = ratings(c, k, add(T, -41), add(T, -21)), b = ratings(c, k, add(T, -20), T);
+      if (a.n >= 3 && a.down / a.n >= 0.6 && b.n >= 3 && b.up / b.n >= 0.6) L('R27', `R27:${k}`, { cat: catName(k) }); }
+    // R31
+    if (ph === 'P4') for (const id of Object.keys(MAIN)) {
+      const rs = c.results.filter(r => r.disc === id && !r.comp.history && !r.inMK && legal(r) && r.date <= T).slice(-3);
+      if (rs.length < 3) continue; const sb = seasonBest(c, id, rs[2].season); if (sb == null) continue;
+      if (rs.every(r => Math.abs(r.value - sb) <= MAIN[id][1] + 1e-9)) L('R31', `R31:${id}`, { disc: disc(id)[1] }); }
+    // R29: die zwei letzten abgeschlossenen Wochen
+    const mon = add(T, -((dow(T) + 6) % 7));
+    const wk = k => { const a = add(mon, -7 * k), b = add(a, 6); const ts = trIn(c, a, b);
+      return ts.length > 0 && !ts.some(([d, t]) => c.isFree(d) && (t.rpe || 0) >= 5) && ts.some(([, t]) => (t.rpe || 0) >= 8); };
+    if (c.dataDays >= 14 && wk(1) && wk(2)) L('R29');
+    // R28
+    if (c.dataDays >= 28) { let plan = 0, done = 0;
+      for (let k = 1; k <= 28; k++) { const d = add(T, -k); if (c.plan[dow(d)]) { plan++; if ((c.state.trainings || {})[d]) done++; } }
+      if (plan && done / plan >= 0.9) L('R28'); }
+    return out;
+  }
+  const legalR = r => r.wind == null || r.wind === '' || +r.wind <= 2.0;
+
+  function lobPick(c, cands, act, log) {
+    const T = c.today;
+    const suppress = act.some(id => ['R01', 'R02', 'R03', 'R04', 'R06', 'R33'].includes(id));
+    const prior = (log || []).filter(e => e.date < T);
+    if (prior.some(e => dn(T) - dn(e.date) < 7) || prior.filter(e => dn(T) - dn(e.date) < 28).length >= 3) return null;
+    const ok = cands.filter(x => (!suppress || ['R28', 'R30'].includes(x.id)))
+      .filter(x => !prior.some(e => e.key === x.key && dn(T) - dn(e.date) < (LOB_PAUSE[x.id] || 0)))
+      .filter(x => !(x.id === 'R38' && prior.some(e => e.key === x.key)));
+    // R32 ersetzt R26 derselben Disziplin
+    ok.sort((a, b) => RULES[a.id][1] - RULES[b.id][1] || (a.date < b.date ? 1 : -1));
+    return ok[0] || null;
+  }
+
+  // ---------- Text ----------
+  const text = (id, vars) => (id === 'R37' && !(vars && vars.disc) ? RULES[id][2].replace(/ Am meisten.*$/, '') : RULES[id][2]).replace(/\{(\w+)\}/g, (_, k) => vars && vars[k] != null ? vars[k] : '');
+
+  // ---------- Hauptfunktion ----------
+  function evaluate(state, today, opts) {
+    const c = ctx(state, today), ph = phase(state, today);
+    let ws = warnings(c);
+    const ids = ws.map(w => w.id);
+    if (ids.some(i => ['R02', 'R03', 'R04', 'R33'].includes(i))) ws = ws.filter(w => w.id !== 'R01');
+    const active = ws.map(w => w.id);
+    const byPrio = (a, b) => RULES[a.id][1] - RULES[b.id][1];
+    ws.sort(byPrio);
+    let th = trainingHints(c, ph);
+    if (active.some(i => ['R01', 'R02', 'R03', 'R04', 'R33'].includes(i))) th = [];
+    else if (active.some(i => ['R05', 'R06', 'R07', 'R08', 'R09', 'R10', 'R11'].includes(i))) th = th.filter(h => ['R17', 'R18', 'R19', 'R20', 'R36'].includes(h.id));
+    th.sort(byPrio);
+    // R24 braucht: R12/R13/R14 in den letzten 7 Tagen ausgelöst
+    let fired7 = false;
+    if (!(opts && opts.noRecursion)) for (let k = 0; k <= 6 && !fired7; k++) {
+      const sub = ctx(state, add(today, -k)); fired7 = trainingHints(sub, phase(state, add(today, -k))).some(h => ['R12', 'R13', 'R14'].includes(h.id)); }
+    const fh = c.isFree(today) ? freeHints(c, ph, active, fired7).sort(byPrio) : [];
+    const lob = lobPick(c, lobCandidates(c, ph), active, opts && opts.lobLog);
+    const pack = x => x && Object.assign({}, x, { type: RULES[x.id][0], prio: RULES[x.id][1], text: text(x.id, x.vars) });
+    return {
+      version: VERSION, today, phase: ph, phaseName: PHASES[ph], nextBahn: c.nextBahn, isFree: c.isFree(today),
+      warnings: ws.slice(0, 2).map(pack), allWarnings: ws.map(pack),
+      training: th[0] ? pack(th[0]) : null, allTraining: th.map(pack),
+      free: fh[0] ? pack(fh[0]) : null, lob: pack(lob)
+    };
+  }
+
+  const API = { VERSION, CATS, REGIONS, DISCS, MK, EX, RULES, PHASES, evaluate, phase, season, ageClass, fmtVal, dn, ds, add, dow, catName, regName, disc };
+  if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.Engine = API;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+{
+const E = window.Engine;
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = n => String(n).padStart(2, '0');
+const todayStr = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+const WD = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
+const MON = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+const fmtDate = s => `${WD[E.dow(s)]}, ${+s.slice(8)}. ${MON[+s.slice(5, 7) - 1]}`;
+const fmtShort = s => `${WD[E.dow(s)].slice(0, 2)} ${+s.slice(8)}.${+s.slice(5, 7)}.`;
+const DEFAULT_PLAN = { 1: 'bahn', 3: 'bahn', 5: 'bahn', 6: 'kraft' };
+
+// ---------------- Zustand & Speichern ----------------
+const LS = 'mein-training-v1';
+let S = { settings: { plan: DEFAULT_PLAN, birthYear: null, seeded: false, schema: 1 }, checkins: {}, trainings: {}, comps: [], fired: {} };
+let db = null, uid = null;
+const queue = {};
+const DATA_EPOCH = 2; // erhöhen = alle lokal zwischengespeicherten Daten verwerfen
+const fresh = () => ({ settings: { plan: DEFAULT_PLAN, birthYear: null, seeded: false, schema: 1 }, checkins: {}, trainings: {}, comps: [], fired: {} });
+function loadLocal() { try { const j = JSON.parse(localStorage.getItem(LS) || 'null'); if (j && j.settings && j.epoch === DATA_EPOCH) S = Object.assign(S, j); else localStorage.removeItem(LS); } catch (e) {} }
+function saveLocal() { try { localStorage.setItem(LS, JSON.stringify(Object.assign({ epoch: DATA_EPOCH }, S))); } catch (e) {} }
+const monthOf = d => 'm-' + d.slice(0, 7);
+function docBody(key) {
+  if (key === 'settings') return { settings: S.settings };
+  if (key === 'comps') return { list: S.comps };
+  const m = key.slice(2), pick = o => Object.fromEntries(Object.entries(o || {}).filter(([d]) => d.slice(0, 7) === m));
+  return { checkins: pick(S.checkins), trainings: pick(S.trainings), fired: pick(S.fired) };
+}
+function setSync(t) { $('sync').textContent = t; }
+function persist(key) {
+  saveLocal();
+  if (!db || !uid) return;
+  const body = docBody(key);
+  queue[key] = (queue[key] || Promise.resolve()).then(() => db.collection('data/users/' + uid).doc(key).set(body))
+    .then(() => setSync(''), e => setSync(e && e.code === 'quota_exceeded' ? 'Der Speicher ist voll. Lade unter Einstellungen eine Sicherungskopie herunter.' : 'Gerade keine Verbindung – dein Eintrag liegt vorerst nur auf diesem Gerät.'));
+}
+async function connect() {
+  if (!window.claude || !window.claude.use) { storeInfo(false); return; }
+  try {
+    db = await window.claude.use('db'); const user = await window.claude.use('user');
+    uid = user ? await user.id() : null;
+    if (!db || !uid) { db = null; storeInfo(false); return; }
+    const t = setTimeout(() => setSync('Deine Daten laden gerade langsam – die Anzeige kann noch unvollständig sein.'), 10000);
+    const snap = await db.collection('data/users/' + uid).get();
+    clearTimeout(t);
+    if (snap.empty) {
+      const keys = new Set(['settings', 'comps', ...Object.keys(S.checkins), ...Object.keys(S.trainings)].map(k => k.length === 10 ? monthOf(k) : k));
+      if (Object.keys(S.checkins).length || Object.keys(S.trainings).length || S.comps.length) keys.forEach(persist);
+    } else {
+      const n = { settings: S.settings, checkins: {}, trainings: {}, comps: [], fired: {} };
+      for (const d of snap.docs) { const b = d.data() || {};
+        if (d.id === 'settings') n.settings = Object.assign({}, S.settings, b.settings || {});
+        else if (d.id === 'comps') n.comps = b.list || [];
+        else if (d.id.startsWith('m-')) { Object.assign(n.checkins, b.checkins); Object.assign(n.trainings, b.trainings); Object.assign(n.fired, b.fired); } }
+      S = n; saveLocal();
+    }
+    setSync(''); storeInfo(true); renderAll();
+  } catch (e) { db = null; setSync(''); storeInfo(false); }
+}
+function storeInfo(cloud) {
+  $('storeInfo').textContent = cloud
+    ? 'Deine Einträge sind in deinem Konto gespeichert und nur für dich sichtbar – auch nicht für die Person, die dir die App geteilt hat. Für die Trainerin kannst du hier eine Tabelle erzeugen.'
+    : 'Deine Einträge werden nur in diesem Browser gespeichert. Sichere sie ab und zu, damit nichts verloren geht.';
+}
+
+// ---------------- Auswertung ----------------
+const SUPPRESS = ['R01', 'R02', 'R03', 'R04', 'R06', 'R33'], PAIN = ['R01', 'R02', 'R03', 'R04', 'R33'];
+const DISMISS_DAYS = 3;
+const isHidden = w => { const d = (S.settings.dismissed || {})[w.id]; return !!d && E.dn(todayStr()) - E.dn(d) < DISMISS_DAYS; };
+const isOpen = w => !w.resolved && !isHidden(w) && (S.settings.acks || {})[w.id] !== w.sig;
+function lobLog() { return Object.entries(S.fired).filter(([, f]) => f && f.l).map(([date, f]) => ({ date, id: f.l.id, key: f.l.key })); }
+function evaluateToday() {
+  const T = todayStr();
+  const r = E.evaluate(S, T, { lobLog: lobLog().filter(e => e.date < T) });
+  const prev = S.fired[T] || {};
+  const cand = prev.l || (r.lob ? { id: r.lob.id, key: r.lob.key, text: r.lob.text } : null);
+  const suppressed = cand && r.allWarnings.some(w => SUPPRESS.includes(w.id) && !w.resolved) && !['R28', 'R30'].includes(cand.id);
+  // Lob erst zeigen, wenn keine Warnung mehr offen ist – sonst stapeln sich „Achte auf dich“ und „Gut gemacht“
+  const lob = suppressed || r.allWarnings.some(isOpen) ? null : cand;
+  const rec = { w: r.allWarnings.map(w => w.id), t: r.training && r.training.id || null, f: r.free && r.free.id || null, l: prev.l || lob || null };
+  if (JSON.stringify(rec) !== JSON.stringify(prev)) { S.fired[T] = rec; persist(monthOf(T)); }
+  r.lobShown = lob;
+  return r;
+}
+
+// ---------------- Navigation ----------------
+let cur = 'heute'; const stack = [];
+function go(v, back) {
+  if (v === 'heute') stack.length = 0; else if (!back && cur !== v) stack.push(cur);
+  cur = v;
+  document.querySelectorAll('.view').forEach(x => x.classList.toggle('on', x.id === 'v-' + v));
+  document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-current', t.dataset.go === v ? 'page' : 'false'));
+  if (v === 'checkin') fillCheckin(); if (v === 'training') fillTraining($('trDate').value || todayStr());
+  if (v === 'comps') renderComps(); if (v === 'log') renderLog(); if (v === 'more') renderMore(); if (v === 'heute') renderToday();
+  window.scrollTo(0, 0);
+}
+document.addEventListener('click', e => { if (e.target.closest('[data-back]')) { e.preventDefault(); go(stack.pop() || 'heute', true); return; } const b = e.target.closest('[data-go]'); if (!b) return; e.preventDefault(); if (b.dataset.go === 'training') $('trDate').value = todayStr(); go(b.dataset.go); });
+
+// ---------------- Heute ----------------
+function card(cls, lbl, txt, extra) {
+  return `<article class="note ${cls}"><p class="eb">${esc(lbl)}</p><p>${esc(txt)}</p>${extra || ''}</article>`;
+}
+const IC = {
+  ci: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-9.6A4 4 0 0 1 12 8a4 4 0 0 1 7 2.4C19 15.6 12 20 12 20z"/></svg>',
+  tr: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l4 4 10-10"/></svg>',
+  cp: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v4a5 5 0 0 1-10 0zM12 13v4M8 20h8"/></svg>'
+};
+let wkOff = 0;
+$('wkPrev').onclick = () => { wkOff--; renderWeek(todayStr()); };
+$('wkNext').onclick = () => { if (wkOff < 0) { wkOff++; renderWeek(todayStr()); } };
+function renderWeek(T) {
+  const plan = S.settings.plan || DEFAULT_PLAN, mon = E.add(T, -((E.dow(T) + 6) % 7) + 7 * wkOff);
+  $('wkNext').disabled = wkOff >= 0;
+  $('wkLabel').textContent = wkOff === 0 ? 'Diese Woche' : wkOff === -1 ? 'Letzte Woche' : `${+mon.slice(8)}.${+mon.slice(5, 7)}. – ${+E.add(mon, 6).slice(8)}.${+E.add(mon, 6).slice(5, 7)}.`;
+  $('weekStrip').innerHTML = [0, 1, 2, 3, 4, 5, 6].map(k => { const d = E.add(mon, k), fut = d > T;
+    const comp = S.comps.some(c => !c.history && (c.date === d || c.date2 === d));
+    const st = (S.checkins[d] ? IC.ci : '') + (S.trainings[d] ? IC.tr : '') + (comp ? IC.cp : '');
+    const kind = plan[E.dow(d)], lab = `${WD[E.dow(d)]} ${+d.slice(8)}.: ${comp ? 'Wettkampf' : kind === 'bahn' ? 'Training' : kind === 'kraft' ? 'Kraft' : 'frei'}${S.checkins[d] ? ', Check-in erledigt' : ''}${S.trainings[d] ? ', Training eingetragen' : ''}`;
+    return `<button class="day${d === T ? ' today' : ''}${fut ? ' future' : ''}${kind ? '' : ' off'}" data-day="${d}" ${fut ? 'disabled' : ''} aria-label="${esc(lab)}"><span class="wd">${WD[E.dow(d)].slice(0, 2)}</span><span class="n">${+d.slice(8)}</span><span class="st">${st}</span></button>`; }).join('');
+}
+$('weekStrip').onclick = e => { const b = e.target.closest('[data-day]'); if (!b || b.disabled) return; $('trDate').value = b.dataset.day; go('training'); };
+function renderToday() {
+  const T = todayStr(), r = evaluateToday(), plan = S.settings.plan || DEFAULT_PLAN, kind = plan[E.dow(T)];
+  $('hdrDay').textContent = fmtDate(T);
+  const nm = (S.settings.name || '').trim();
+  $('hdrTitle').innerHTML = `Hallo${nm ? ' ' + esc(nm) : ''},<br>${kind === 'bahn' ? 'heute ist Trainingstag.' : kind === 'kraft' ? 'heute ist Krafttag.' : 'heute hast du frei.'}`;
+  $('askName').hidden = !!nm;
+  $('hdrPhase').innerHTML = r.phase === 'P0' ? 'Noch kein Wettkampf geplant · <a href="#" data-go="comps">nächstes Ziel eintragen</a>' : esc(r.phaseName);
+  const next = S.comps.filter(c => !c.history && c.date > T).sort((a, b) => a.date < b.date ? -1 : 1)[0];
+  if (next) { const n = E.dn(next.date) - E.dn(T); $('hdrCount').hidden = false;
+    $('hdrCount').innerHTML = `<b>${n}</b><span>${n === 1 ? 'Tag' : 'Tage'} bis ${esc(compName(next))}${next.important ? ' – dein wichtiger Wettkampf' : ''}</span>`; }
+  else $('hdrCount').hidden = true;
+  let cta = '';
+  if (!(S.checkins[T] && S.checkins[T].energy != null)) cta = kind ? '<button class="btn" data-go="checkin">Check-in vor dem Training</button>' : '<button class="btn" data-go="checkin">Check-in (freiwillig)</button>';
+  else if (kind && !S.trainings[T]) cta = '<button class="btn" data-go="training">Training eintragen</button>';
+  $('todayCta').innerHTML = cta;
+  $('feedTr').hidden = cta.includes('data-go="training"');
+  const open = r.allWarnings.filter(isOpen), closed = r.allWarnings.filter(w => !isOpen(w) && !isHidden(w));
+  $('v-heute').classList.toggle('alert', open.length > 0);
+  renderWeek(T);
+  let h = '';
+  for (const w of open.slice(0, 2)) h += card('warn', 'Achte auf dich', w.text,
+    `<button class="x" data-dismiss="${w.id}" aria-label="Ausblenden – erscheint in ${DISMISS_DAYS} Tagen wieder, falls es noch zutrifft">✕</button><div class="ackrow"><button class="pill ack" data-ack="${w.id}" data-sig="${esc(w.sig)}">Habe ich besprochen</button>${PAIN.includes(w.id) ? '<button class="pill ack" data-painfree="1">Keine Schmerzen mehr</button>' : ''}</div>`);
+  if (r.training) h += card('', r.nextBahn === T ? 'Für heute' : 'Für ' + WD[E.dow(r.nextBahn)], r.training.text);
+  if (r.free) h += card('', 'Dein freier Tag', r.free.text, r.free.ex ? `<div class="ex"><b>${esc(r.free.ex.name)}</b><span class="small">${esc(r.free.ex.amount)} · ${esc(r.free.ex.dur)}</span></div>` : '');
+  if (r.lobShown && !(S.settings.lobHidden === T)) h += card('lob', 'Gut gemacht', r.lobShown.text, '<button class="x" data-hidelob="1" aria-label="Ausblenden">✕</button>');
+  for (const w of closed) h += `<details class="note done"><summary><span class="eb">Achte auf dich · ${w.resolved ? 'Schmerzen abgeklungen' : 'besprochen'}</span></summary><p>${esc(w.text)}</p></details>`;
+  if (!h && !r.allWarnings.some(isHidden)) h = card('', 'Alles gut', kind === 'bahn' ? 'Viel Spaß beim Training heute! Trag hinterher ein, wie es lief.' : 'Gerade gibt es keinen besonderen Hinweis. Weiter so!');
+  $('cards').innerHTML = h;
+}
+
+$('cards').addEventListener('click', e => {
+  const dm = e.target.closest('[data-dismiss]');
+  if (dm) { S.settings.dismissed = Object.assign({}, S.settings.dismissed, { [dm.dataset.dismiss]: todayStr() }); persist('settings'); renderToday(); return; }
+  if (e.target.closest('[data-hidelob]')) { S.settings.lobHidden = todayStr(); persist('settings'); renderToday(); return; }
+  if (e.target.closest('[data-painfree]')) { const T = todayStr();
+    S.checkins[T] = S.checkins[T] ? Object.assign({}, S.checkins[T], { painFree: true }) : { sleep: null, energy: null, pain: false, regions: [], partial: true };
+    persist(monthOf(T)); renderToday(); return; }
+  const b = e.target.closest('[data-ack]'); if (!b) return;
+  S.settings.acks = Object.assign({}, S.settings.acks, { [b.dataset.ack]: b.dataset.sig }); persist('settings'); renderToday(); });
+$('nameSave').onclick = () => { const v = $('nameIn').value.trim().slice(0, 40); if (!v) { $('nameIn').focus(); return; } S.settings.name = v; persist('settings'); renderToday(); };
+$('nameIn').onkeydown = e => { if (e.key === 'Enter') $('nameSave').click(); };
+
+// ---------------- Check-in ----------------
+let ci = { sleep: 8, energy: null, pain: null, regions: [] };
+function segButtons(el, vals, cur, cb) {
+  el.innerHTML = vals.map(([v, l]) => `<button data-v="${esc(v)}" aria-pressed="${String(v) === String(cur)}">${esc(l)}</button>`).join('');
+  el.onclick = e => { const b = e.target.closest('button'); if (!b) return; cb(b.dataset.v); };
+}
+function fillCheckin() {
+  const T = todayStr(), cur = S.checkins[T], full = cur && cur.energy != null;
+  ci = { sleep: cur && cur.sleep != null ? cur.sleep : 8, energy: cur ? cur.energy : null, pain: cur ? (cur.pain && !cur.painFree ? 'yes' : 'no') : null, regions: cur && cur.pain && !cur.painFree ? (cur.regions || []).slice() : [] };
+  drawCheckin(); $('ciMsg').textContent = full ? 'Heute schon eingecheckt – du kannst es ändern.' : '';
+}
+function drawCheckin() {
+  $('slOut').textContent = ci.sleep.toFixed(1).replace('.', ',') + ' h';
+  segButtons($('energy'), [[1, '1'], [2, '2'], [3, '3'], [4, '4'], [5, '5']], ci.energy, v => { ci.energy = +v; drawCheckin(); });
+  segButtons($('pain'), [['no', 'Nein'], ['yes', 'Ja']], ci.pain, v => { ci.pain = v; if (v === 'no') ci.regions = []; drawCheckin(); });
+  $('regWrap').hidden = ci.pain !== 'yes';
+  $('regions').innerHTML = E.REGIONS.map(([id, n]) => `<button data-v="${id}" aria-pressed="${ci.regions.includes(id)}">${esc(n)}</button>`).join('');
+  $('regions').onclick = e => { const b = e.target.closest('button'); if (!b) return; const id = b.dataset.v;
+    ci.regions = ci.regions.includes(id) ? ci.regions.filter(x => x !== id) : [...ci.regions, id]; drawCheckin(); };
+}
+$('slMinus').onclick = () => { ci.sleep = Math.max(3, ci.sleep - 0.5); drawCheckin(); };
+$('slPlus').onclick = () => { ci.sleep = Math.min(13, ci.sleep + 0.5); drawCheckin(); };
+$('ciSave').onclick = () => {
+  if (ci.energy == null || ci.pain == null) { $('ciMsg').textContent = 'Bitte noch Energie und Schmerz antippen.'; return; }
+  if (ci.pain === 'yes' && !ci.regions.length) { $('ciMsg').textContent = 'Wo tut es weh? Tipp eine Stelle an.'; return; }
+  const T = todayStr();
+  S.checkins[T] = { sleep: ci.sleep, energy: ci.energy, pain: ci.pain === 'yes', regions: ci.pain === 'yes' ? ci.regions : [] };
+  persist(monthOf(T)); $('ciMsg').textContent = ''; go('heute');
+};
+
+// ---------------- Training ----------------
+const DEF_MIN = 120;
+let tr = { cats: {}, int: {}, notes: {}, rpe: null, min: DEF_MIN, note: '' }, open = {};
+function fillTraining(date) {
+  $('trDate').value = date; tr = Object.assign({ cats: {}, int: {}, notes: {}, rpe: null, min: DEF_MIN, note: '' }, JSON.parse(JSON.stringify(S.trainings[date] || {})));
+  tr.int = tr.int || {}; tr.notes = tr.notes || {}; open = {};
+  $('trMin').value = tr.min || DEF_MIN; $('trNote').value = tr.note || '';
+  $('trMsg').textContent = S.trainings[date] ? `Du änderst den Eintrag vom ${fmtShort(date)}.` : (date !== todayStr() ? `Du trägst das Training vom ${fmtShort(date)} nach.` : '');
+  drawTraining();
+}
+function drawTraining() {
+  $('catList').innerHTML = E.CATS.filter(([id]) => id !== 'K12').map(([id, n]) => { const sel = id in tr.cats, v = tr.cats[id], iv = tr.int[id], nt = tr.notes[id] || '';
+    const showNote = open[id] || nt;
+    return `<div class="cat${sel ? ' sel' : ''}" data-id="${id}"><button class="nm" aria-pressed="${sel}">${esc(n)}</button><span class="rt"><button data-r="up" aria-pressed="${v === 'up'}" aria-label="lief gut">👍</button><button data-r="down" aria-pressed="${v === 'down'}" aria-label="lief nicht gut">👎</button></span>
+      <div class="more"><span class="ml">Intensität</span><div class="ints" role="group" aria-label="Intensität ${esc(n)}">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(k => `<button data-i="${k}" aria-pressed="${iv === k}">${k}</button>`).join('')}</div>
+      ${showNote ? `<textarea data-n="${id}" aria-label="Kommentar ${esc(n)}" placeholder="Was ist dir aufgefallen?">${esc(nt)}</textarea>` : `<button class="cm" data-c="1">+ Kommentar</button>`}</div></div>`; }).join('');
+  segButtons($('rpe'), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(v => [v, v]), tr.rpe, v => { tr.rpe = +v; drawTraining(); });
+  segButtons($('minPre'), [[90, '90'], [120, '120'], [150, '150']], tr.min, v => { tr.min = +v; $('trMin').value = v; drawTraining(); });
+}
+$('catList').onclick = e => { const row = e.target.closest('.cat'); if (!row || e.target.tagName === 'TEXTAREA') return; const id = row.dataset.id;
+  const r = e.target.closest('[data-r]'), i = e.target.closest('[data-i]'), c = e.target.closest('[data-c]');
+  if (r) tr.cats[id] = tr.cats[id] === r.dataset.r ? null : r.dataset.r;
+  else if (i) tr.int[id] = tr.int[id] === +i.dataset.i ? undefined : +i.dataset.i;
+  else if (c) open[id] = true;
+  else if (e.target.closest('.nm')) { if (id in tr.cats) { delete tr.cats[id]; delete tr.int[id]; } else tr.cats[id] = null; }
+  else return;
+  drawTraining();
+  if (c) { const ta = document.querySelector(`textarea[data-n="${id}"]`); if (ta) ta.focus(); } };
+$('catList').oninput = e => { const ta = e.target.closest('textarea[data-n]'); if (ta) tr.notes[ta.dataset.n] = ta.value.slice(0, 300); };
+$('trDate').onchange = () => fillTraining($('trDate').value || todayStr());
+$('trMin').oninput = () => { tr.min = +$('trMin').value || null; };
+$('trSave').onclick = () => {
+  const d = $('trDate').value || todayStr();
+  if (!Object.keys(tr.cats).length) { $('trMsg').textContent = 'Tipp mindestens einen Inhalt an.'; return; }
+  if (!tr.rpe) { $('trMsg').textContent = 'Wie anstrengend war es? Tipp eine Zahl an.'; return; }
+  const keep = o => Object.fromEntries(Object.entries(o || {}).filter(([k, v]) => k in tr.cats && v != null && v !== ''));
+  S.trainings[d] = { cats: tr.cats, int: keep(tr.int), notes: keep(tr.notes), rpe: tr.rpe, min: +$('trMin').value || null, note: $('trNote').value.slice(0, 500) };
+  persist(monthOf(d)); $('trMsg').textContent = `Training vom ${fmtShort(d)} ist eingetragen.`; setTimeout(() => go('heute'), 900);
+};
+
+// ---------------- Wettkämpfe ----------------
+const discOpts = cur => E.DISCS.map(([id, n]) => `<option value="${id}"${id === cur ? ' selected' : ''}>${esc(n)}</option>`).join('');
+const parseVal = s => { if (s == null) return null; s = String(s).trim().replace(',', '.'); if (!s) return null;
+  const m = s.match(/^(\d+):(\d+(?:\.\d+)?)$/); if (m) return +m[1] * 60 + +m[2]; const v = parseFloat(s); return isNaN(v) ? null : v; };
+const showVal = (d, v) => v == null ? '' : (d === 'D800' && v >= 60 ? `${Math.floor(v / 60)}:${(v % 60).toFixed(2).padStart(5, '0').replace('.', ',')}` : String(v).replace('.', ','));
+const compName = c => (c.name && String(c.name).trim()) || (E.MK[c.type] ? E.MK[c.type].name : (c.results || []).map(r => E.disc(r.disc)[1]).join(', ') || 'Wettkampf');
+let cp = null;
+function newComp(type) { return { id: 'c' + Date.now().toString(36), type: type || 'single', date: todayStr(), date2: '', important: false, points: '',
+  results: E.MK[type] ? E.MK[type].discs.map(d => ({ disc: d, value: null, wind: null, points: null })) : [{ disc: 'D60', value: null, wind: null }] }; }
+function drawCompForm() {
+  $('cpForm').hidden = false; $('cpTitle').textContent = cp._edit ? 'Wettkampf bearbeiten' : 'Neuer Wettkampf';
+  const mk = !!E.MK[cp.type];
+  segButtons($('cpType'), [['single', 'Einzel'], ['MK5', 'Fünfkampf (Halle)'], ['MK7', 'Siebenkampf']], cp.type, v => { collect(); const keep = { id: cp.id, name: cp.name, date: cp.date, _edit: cp._edit, important: cp.important }; cp = Object.assign(newComp(v), keep); drawCompForm(); });
+  segButtons($('cpImp'), [['0', 'Nein'], ['1', 'Ja, wichtig']], cp.important ? '1' : '0', v => { collect(); cp.important = v === '1'; drawCompForm(); });
+  $('cpName').value = cp.name || ''; $('cpDate').value = cp.date; $('cpD2w').hidden = !mk; $('cpDate2').value = cp.date2 || ''; $('cpPtsW').hidden = !mk; $('cpPts').value = cp.points || '';
+  $('cpRes').innerHTML = cp.results.map((r, i) => { const w = E.disc(r.disc)[2].wind;
+    return `<div class="res${w ? '' : ' nowind'}" data-i="${i}"><select aria-label="Disziplin" ${mk ? 'disabled' : ''}>${discOpts(r.disc)}</select><input type="text" inputmode="decimal" placeholder="Ergebnis" value="${esc(showVal(r.disc, r.value))}" aria-label="Ergebnis">${w ? `<input type="text" inputmode="decimal" placeholder="Wind" value="${esc(r.wind == null ? '' : String(r.wind).replace('.', ','))}" aria-label="Wind in m/s">` : ''}${mk ? `<input type="number" inputmode="numeric" placeholder="Pkt." value="${esc(r.points == null ? '' : r.points)}" aria-label="Punkte">` : '<button class="x" aria-label="Disziplin entfernen">✕</button>'}</div>`; }).join('');
+  $('cpAdd').hidden = mk;
+}
+function collect() {
+  cp.name = $('cpName').value.slice(0, 80); cp.date = $('cpDate').value || cp.date; cp.date2 = $('cpDate2').value || ''; cp.points = $('cpPts').value ? +$('cpPts').value : '';
+  document.querySelectorAll('#cpRes .res').forEach(row => { const r = cp.results[+row.dataset.i], ins = row.querySelectorAll('input');
+    r.disc = row.querySelector('select').value; r.value = parseVal(ins[0].value);
+    if (E.disc(r.disc)[2].wind) { r.wind = parseVal(ins[1] && ins[1].value); }
+    else r.wind = null;
+    if (E.MK[cp.type]) { const p = row.querySelector('input[type=number]'); r.points = p && p.value !== '' ? +p.value : null; } });
+}
+$('cpRes').onchange = e => { if (e.target.tagName === 'SELECT') { collect(); drawCompForm(); } };
+$('cpRes').onclick = e => { const x = e.target.closest('.x'); if (!x) return; collect(); cp.results.splice(+x.parentNode.dataset.i, 1); if (!cp.results.length) cp.results.push({ disc: 'D60', value: null, wind: null }); drawCompForm(); };
+$('cpAdd').onclick = () => { collect(); cp.results.push({ disc: 'WEIT', value: null, wind: null }); drawCompForm(); };
+$('cpNew').onclick = () => { cp = newComp('single'); drawCompForm(); $('cpForm').scrollIntoView({ block: 'start' }); };
+$('cpCancel').onclick = () => { cp = null; $('cpForm').hidden = true; };
+$('cpSave').onclick = () => {
+  collect(); const c = Object.assign({}, cp); delete c._edit; if (!E.MK[c.type]) { delete c.date2; delete c.points; }
+  c.discs = c.results.map(r => r.disc);
+  S.comps = S.comps.filter(x => x.id !== c.id).concat([c]); persist('comps'); cp = null; $('cpForm').hidden = true; renderComps();
+};
+function compItem(c, T) {
+  const res = (c.results || []).filter(r => r.value != null).map(r => `<li>${esc(E.disc(r.disc)[1])}: ${esc(E.fmtVal(r.disc, r.value))}${r.wind != null ? ` (${r.wind > 0 ? '+' : ''}${esc(String(r.wind).replace('.', ','))})` : ''}${r.points != null ? ` · ${esc(r.points)} Pkt.` : ''}</li>`).join('');
+  return `<div class="it"><div class="h"><b>${esc(compName(c))}${c.important ? ' · wichtig' : ''}</b><span class="d">${esc(fmtShort(c.date))}${c.date2 ? ' + ' + esc(fmtShort(c.date2)) : ''}</span></div>
+    ${c.points ? `<div>${esc(c.points)} Punkte</div>` : ''}${res ? `<ul>${res}</ul>` : ''}${c.history ? '<div class="muted">Bestleistung aus früheren Saisons</div>' : ''}
+    <div class="acts"><button data-edit="${esc(c.id)}">Bearbeiten</button><button data-del="${esc(c.id)}">Löschen</button></div></div>`;
+}
+function renderComps() {
+  const T = todayStr(), all = S.comps.slice().sort((a, b) => a.date < b.date ? -1 : 1);
+  const fut = all.filter(c => c.date > T), past = all.filter(c => c.date <= T).reverse();
+  $('cpFuture').innerHTML = fut.map(c => compItem(c, T)).join('') || '<div class="empty">Noch nichts geplant. Trag deine nächsten Wettkämpfe ein – daraus berechnet die App deine Saisonphase.</div>';
+  const real = past.filter(c => !c.history), hist = past.filter(c => c.history);
+  $('cpPast').innerHTML = (real.map(c => compItem(c, T)).join('') || '<div class="empty">Noch keine Ergebnisse in der App.</div>')
+    + (hist.length ? `<details class="hist"><summary>Bestleistungen aus früheren Saisons (${hist.length})</summary><div class="list">${hist.map(c => compItem(c, T)).join('')}</div></details>` : '');
+}
+$('v-comps').addEventListener('click', e => {
+  const ed = e.target.closest('[data-edit]'), dl = e.target.closest('[data-del]');
+  if (ed) { cp = Object.assign(JSON.parse(JSON.stringify(S.comps.find(c => c.id === ed.dataset.edit))), { _edit: true }); drawCompForm(); $('cpForm').scrollIntoView({ block: 'start' }); }
+  if (dl) { if (dl.dataset.sure) { S.comps = S.comps.filter(c => c.id !== dl.dataset.del); persist('comps'); renderComps(); } else { dl.dataset.sure = 1; dl.textContent = 'Wirklich löschen?'; } }
+});
+
+// ---------------- Verlauf ----------------
+const RULE_LABEL = { W: 'Achte auf dich', T: 'Nächste Einheit', F: 'Freier Tag', L: 'Lob' };
+function renderLog() {
+  const T = todayStr(); let h = '';
+  for (let k = 0; k < 21; k++) { const d = E.add(T, -k), c = S.checkins[d], t = S.trainings[d], f = S.fired[d];
+    if (!c && !t) continue;
+    const cats = t ? Object.entries(t.cats).map(([id, v]) => `${esc(E.catName(id))}${v === 'up' ? ' 👍' : v === 'down' ? ' 👎' : ''}${t.int && t.int[id] ? ' (' + esc(t.int[id]) + ')' : ''}`).join(' · ') : '';
+    const notes = t && t.notes ? Object.entries(t.notes).map(([id, n]) => `<div class="muted">${esc(E.catName(id))}: „${esc(n)}“</div>`).join('') : '';
+    h += `<div class="it"><div class="h"><b>${esc(fmtShort(d))}</b><span class="d">${t ? `Anstrengung ${esc(t.rpe)} · ${esc(t.min || '–')} min` : ''}</span></div>
+      ${c ? `<div class="muted">${c.energy != null ? `Schlaf ${esc(String(c.sleep).replace('.', ','))} h · Energie ${esc(c.energy)}/5` : 'Kurzmeldung'}${c.pain ? ' · Schmerz: ' + esc((c.regions || []).map(E.regName).join(', ')) : ''}${c.painFree || c.partial ? ' · schmerzfrei gemeldet' : ''}</div>` : ''}
+      ${cats ? `<div>${cats}</div>` : ''}${notes}${t && t.note ? `<div class="muted">„${esc(t.note)}“</div>` : ''}
+      <div class="acts">${t ? `<button data-tr="${d}">Bearbeiten</button>` : ''}</div></div>`; }
+  $('logList').innerHTML = h || '<div class="empty">Hier erscheinen deine Einträge der letzten drei Wochen.</div>';
+}
+$('logList').onclick = e => { const b = e.target.closest('[data-tr]'); if (b) { $('trDate').value = b.dataset.tr; go('training'); } };
+
+// ---------------- Mehr ----------------
+const SEED = [];
+function renderMore() {
+  $('ver').textContent = E.VERSION;
+  $('stYear').value = S.settings.birthYear || ''; $('stName').value = S.settings.name || '';
+  const y = S.settings.birthYear; $('stAge').textContent = y ? `Altersklasse ${new Date().getFullYear()}: ${E.ageClass(y, todayStr())} · ${new Date().getFullYear() + 1}: ${E.ageClass(y, (new Date().getFullYear() + 1) + '-06-01')}` : 'Bestimmt die Geräte im Mehrkampf (U18: Kugel 3 kg, Speer 500 g).';
+  const plan = S.settings.plan || DEFAULT_PLAN;
+  $('stPlan').innerHTML = [1, 2, 3, 4, 5, 6, 0].map(d => `<div class="row2" style="margin-bottom:6px;align-items:center"><span>${WD[d]}</span><select data-d="${d}" aria-label="${WD[d]}"><option value="">frei</option><option value="bahn"${plan[d] === 'bahn' ? ' selected' : ''}>Bahn</option><option value="kraft"${plan[d] === 'kraft' ? ' selected' : ''}>Kraft</option></select></div>`).join('');
+  $('seedCard').hidden = !!S.settings.seeded || !SEED.length;
+  $('seedList').innerHTML = SEED.map(([d, id, v, w]) => `<div class="it" style="padding:8px 12px"><div class="h"><span>${esc(E.disc(id)[1])} · Saison ${esc(E.season(d).replace('H', 'Halle ').replace('F', ''))}</span><b>${esc(E.fmtVal(id, v))}${w != null ? ` (${w > 0 ? '+' : ''}${String(w).replace('.', ',')})` : ''}</b></div></div>`).join('');
+  $('exList').innerHTML = [['E-MOB', 'Beweglichkeit'], ['E-PRA', 'Vorbeugung'], ['E-KOO', 'Koordination'], ['E-TEC', 'Technik ohne Tempo'], ['E-REG', 'Erholung'], ['E-NEB', 'Mehrkampf']].map(([g, n]) =>
+    `<h3 style="font-size:18px;margin:12px 0 6px">${n}</h3>` + E.EX.filter(e => e.id.startsWith(g)).map(e => `<div class="muted" style="color:var(--ink)">${esc(e.name)} <span class="muted">· ${esc(e.amount)} · ${esc(e.dur)}</span></div>`).join('')).join('');
+}
+$('stSave').onclick = () => {
+  S.settings.name = $('stName').value.trim().slice(0, 40); const y = +$('stYear').value; S.settings.birthYear = y >= 2000 && y <= 2020 ? y : null;
+  const plan = {}; document.querySelectorAll('#stPlan select').forEach(s => { if (s.value) plan[s.dataset.d] = s.value; });
+  S.settings.plan = plan; persist('settings'); $('stMsg').textContent = 'Übernommen – die Hinweise richten sich jetzt danach.'; renderMore();
+};
+$('seedBtn').onclick = () => {
+  for (const [d, id, v, w] of SEED) S.comps.push({ id: 'h-' + d + '-' + id, date: d, type: 'single', history: true, discs: [id], results: [{ disc: id, value: v, wind: w == null ? null : w }] });
+  S.settings.seeded = true; persist('comps'); persist('settings'); $('seedMsg').textContent = 'Übernommen.'; renderMore();
+};
+
+// Export / Import
+async function offer(filename, data) {
+  if (!window.claude) { // eigenständige Version: normaler Browser-Download
+    try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: filename.endsWith('.csv') ? 'text/csv' : 'application/json' }));
+      a.download = filename; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+      $('exMsg').textContent = 'Datei wird heruntergeladen.'; return; } catch (e) {} }
+  try { const dl = window.claude && await window.claude.use('downloads'); if (!dl) throw 0;
+    await dl.save({ filename, data }); $('exMsg').textContent = 'Datei bereit.'; $('exFallback').hidden = true; }
+  catch (e) { if (e && e.code === 'declined') { $('exMsg').textContent = 'Abgebrochen.'; return; }
+    $('exFallback').hidden = false; $('exFallback').value = data; $('exMsg').textContent = 'Herunterladen geht hier nicht – markiere den Text unten und kopiere ihn.'; }
+}
+const csvCell = v => { const s = v == null ? '' : String(v); return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+function buildCsv() {
+  const head = ['Datum', 'Wochentag', 'Schlaf_h', 'Energie', 'Schmerz', 'Regionen', 'Inhalte (K-ID, +/- lief gut/nicht, :Intensität)', 'Anstrengung_gesamt', 'Minuten', 'Notiz', 'Kommentare_je_Inhalt', 'Warnungen', 'Trainingstipp', 'Freier_Tag', 'Lob', 'Phase'];
+  const dates = [...new Set([...Object.keys(S.checkins), ...Object.keys(S.trainings), ...Object.keys(S.fired)])].sort();
+  const rows = dates.map(d => { const c = S.checkins[d] || {}, t = S.trainings[d] || {}, f = S.fired[d] || {};
+    return [d, WD[E.dow(d)], c.sleep, c.energy, c.pain == null ? '' : c.pain ? 'ja' : 'nein', (c.regions || []).join(' '),
+      Object.entries(t.cats || {}).map(([k, v]) => k + (v === 'up' ? '+' : v === 'down' ? '-' : '') + (t.int && t.int[k] ? ':' + t.int[k] : '')).join(' '), t.rpe, t.min, t.note, Object.entries(t.notes || {}).map(([k, n]) => k + ': ' + n).join(' | '),
+      (f.w || []).join(' '), f.t, f.f, f.l ? f.l.id : '', E.phase(S, d)]; });
+  const comps = S.comps.slice().sort((a, b) => a.date < b.date ? -1 : 1).flatMap(c => (c.results || []).filter(r => r.value != null).map(r =>
+    ['Wettkampf', c.date, c.type, c.history ? 'früher' : '', r.disc, String(r.value).replace('.', ','), r.wind == null ? '' : String(r.wind).replace('.', ','), c.points || '']));
+  return '﻿' + [head, ...rows].map(r => r.map(csvCell).join(';')).join('\n') + '\n\nTyp;Datum;Art;Hinweis;Disziplin;Leistung;Wind;Punkte\n' + comps.map(r => r.map(csvCell).join(';')).join('\n') + `\n\nRegelwerk ${E.VERSION}`;
+}
+$('exJson').onclick = () => offer(`mein-training-${todayStr()}.json`, JSON.stringify(Object.assign({ export: { app: 'Mein Training', rules: E.VERSION, date: todayStr() } }, S), null, 1));
+$('exCsv').onclick = () => offer(`mein-training-${todayStr()}.csv`, buildCsv());
+$('imFile').onchange = async () => {
+  const f = $('imFile').files[0]; if (!f) return;
+  try { const j = JSON.parse(await f.text()); if (!j.settings) throw 0;
+    S = { settings: Object.assign({}, S.settings, j.settings), checkins: j.checkins || {}, trainings: j.trainings || {}, comps: j.comps || [], fired: j.fired || {} };
+    const keys = new Set(['settings', 'comps', ...[...Object.keys(S.checkins), ...Object.keys(S.trainings), ...Object.keys(S.fired)].map(monthOf)]);
+    keys.forEach(persist); $('exMsg').textContent = 'Sicherung eingelesen.'; renderAll();
+  } catch (e) { $('exMsg').textContent = 'Diese Datei konnte nicht gelesen werden.'; }
+  $('imFile').value = '';
+};
+
+// Alle Daten löschen
+$('wipe').onclick = async () => {
+  const b = $('wipe'); if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Wirklich alles löschen? Nochmal tippen'; return; }
+  b.disabled = true; b.textContent = 'Wird gelöscht …';
+  try { if (db && uid) { const snap = await db.collection('data/users/' + uid).get(); for (const d of snap.docs) await db.collection('data/users/' + uid).doc(d.id).delete(); } } catch (e) {}
+  try { localStorage.removeItem(LS); } catch (e) {}
+  S = fresh(); stack.length = 0; delete b.dataset.sure; b.disabled = false; b.textContent = 'Alle Daten löschen';
+  $('wipeMsg').textContent = 'Alles gelöscht. Die App ist wieder wie neu.'; go('heute');
+};
+
+// ---------------- Start ----------------
+function renderAll() { const on = document.querySelector('.view.on'); const v = on ? on.id.slice(2) : 'heute'; if (v === 'heute') renderToday(); else go(v); }
+loadLocal(); $('trDate').value = todayStr(); renderToday(); storeInfo(false); connect();
+}
+
+</script>
+<script>if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+</body>
+</html>
