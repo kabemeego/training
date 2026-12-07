@@ -223,7 +223,7 @@ details.hist summary{cursor:pointer;min-height:48px;display:flex;align-items:cen
     <div class="f"><label for="cpName">Name (optional)</label><input type="text" id="cpName" placeholder="z. B. Hallen-Kreismeisterschaft"></div>
     <div class="row2 f"><div><label for="cpDate">Datum</label><input type="date" id="cpDate"></div><div id="cpD2w" hidden><label for="cpDate2">2. Tag</label><input type="date" id="cpDate2"></div></div>
     <div class="f"><span class="l">Ist das ein wichtiger Wettkampf?</span><div class="seg" id="cpImp"></div><div class="hint">„Wichtig“ startet zwei Wochen vorher die Wettkampfvorbereitung.</div></div>
-    <div class="f"><span class="l">Disziplinen und Ergebnisse</span><div class="hint" style="margin:-4px 0 8px">Ergebnis leer lassen, solange der Wettkampf noch geplant ist. Zeiten z. B. 8,75 oder 2:31,40.</div><div id="cpRes"></div><button class="pill" id="cpAdd">+ Disziplin</button></div>
+    <div class="f"><span class="l">Disziplinen und Ergebnisse</span><div class="hint" style="margin:-4px 0 8px">Ergebnis leer lassen, solange der Wettkampf noch geplant ist. Zeiten z. B. 8,75 oder 1:52,30.</div><div id="cpRes"></div><button class="pill" id="cpAdd">+ Disziplin</button></div>
     <div class="f" id="cpPtsW" hidden><label for="cpPts">Gesamtpunkte</label><input type="number" id="cpPts" inputmode="numeric"></div>
     <button class="btn" id="cpSave">Speichern</button><button class="btn sec" id="cpCancel">Abbrechen</button>
   </div>
@@ -246,10 +246,14 @@ details.hist summary{cursor:pointer;min-height:48px;display:flex;align-items:cen
     <div class="f"><span class="l">Wochenplan</span><div id="stPlan"></div></div>
     <button class="btn" id="stSave">Speichern</button><div class="saved" id="stMsg" role="status"></div>
   </div>
-  <div class="panel" id="seedCard"><p class="eb">Einmalig</p><h3>Deine Bestleistungen bis heute</h3>
-    <p class="small" style="color:var(--ink)">Damit die App erkennt, wann du deine Vorjahreswerte übertriffst. Daten sind nur ungefähr datiert; es zählt die Saison.</p>
-    <div class="list" id="seedList" style="margin:10px 0"></div>
-    <button class="btn" id="seedBtn">Übernehmen</button><div class="saved" id="seedMsg" role="status"></div>
+  <div class="panel" id="pbCard"><p class="eb">Frühere Saisons</p><h3>Deine Bestleistungen</h3>
+    <p class="small" style="color:var(--ink);margin:6px 0 12px">Trag hier deine Saisonbestleistungen aus früheren Jahren ein. Dann erkennt die App, wann du sie übertriffst. Sie zählen nicht als Wettkampf und verändern deine Saisonphase nicht.</p>
+    <div id="seedOffer"><div class="list" id="seedList" style="margin:10px 0"></div>
+      <button class="btn" id="seedBtn">Diese Werte übernehmen</button><div class="saved" id="seedMsg" role="status"></div></div>
+    <div class="row2 f" style="margin-bottom:8px"><div><label for="pbDisc">Disziplin</label><select id="pbDisc"></select></div><div><label for="pbSeason">Saison</label><select id="pbSeason"></select></div></div>
+    <div class="row2 f" style="margin-bottom:8px"><div><label for="pbVal">Leistung</label><input type="text" id="pbVal" inputmode="decimal" placeholder="z. B. 8,75"></div><div id="pbWindW"><label for="pbWind">Wind (optional)</label><input type="text" id="pbWind" inputmode="decimal" placeholder="z. B. -0,4"></div></div>
+    <button class="btn" id="pbAdd">Bestleistung hinzufügen</button><div class="saved" id="pbMsg" role="status"></div>
+    <div class="list" id="pbList"></div>
   </div>
   <div class="f"><h3 class="sec" style="margin-top:0">Ideen für freie Tage</h3><div id="exList"></div></div>
   <div class="f"><h3 class="sec">Deine Daten</h3>
@@ -309,7 +313,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--paper);border-t
   // t: true = Zeit (kleiner besser); wind: Windmessung im Freien; age: Gerät/Höhe hängt von Altersklasse ab
   const DISCS = [
     ['D60', '60 m', { t: 1 }], ['D100', '100 m', { t: 1, wind: 1 }], ['D200', '200 m', { t: 1, wind: 1 }],
-    ['WEIT', 'Weitsprung', { wind: 1 }], ['ST4', '4×100 m', { t: 1 }], ['H60', '60 m Hürden', { t: 1, age: 1 }],
+    ['WEIT', 'Weitsprung', { wind: 1 }], ['ST4', '4×100 m', { t: 1 }], ['ST4H', '4×200 m', { t: 1 }], ['H60', '60 m Hürden', { t: 1, age: 1 }],
     ['H100', '100 m Hürden', { t: 1, wind: 1, age: 1 }], ['HOCH', 'Hochsprung', {}],
     ['KUGEL', 'Kugel', { age: 1 }], ['SPEER', 'Speer', { age: 1 }], ['D800', '800 m', { t: 1 }]
   ];
@@ -417,7 +421,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--paper);border-t
   const disc = id => DISCS.find(d => d[0] === id) || [id, id, {}];
   const fmtVal = (id, v) => {
     if (v == null || isNaN(v)) return '–';
-    if (id === 'D800' && v >= 60) { const m = Math.floor(v / 60), s = (v - m * 60).toFixed(2).padStart(5, '0'); return `${m}:${s.replace('.', ',')} min`; }
+    if (disc(id)[2].t && v >= 60) { const m = Math.floor(v / 60), s = (v - m * 60).toFixed(2).padStart(5, '0'); return `${m}:${s.replace('.', ',')} min`; }
     return disc(id)[2].t ? v.toFixed(2).replace('.', ',') + ' s' : v.toFixed(2).replace('.', ',') + ' m';
   };
   const better = (id, a, b) => disc(id)[2].t ? a < b : a > b;
@@ -961,7 +965,7 @@ $('trSave').onclick = () => {
 const discOpts = cur => E.DISCS.map(([id, n]) => `<option value="${id}"${id === cur ? ' selected' : ''}>${esc(n)}</option>`).join('');
 const parseVal = s => { if (s == null) return null; s = String(s).trim().replace(',', '.'); if (!s) return null;
   const m = s.match(/^(\d+):(\d+(?:\.\d+)?)$/); if (m) return +m[1] * 60 + +m[2]; const v = parseFloat(s); return isNaN(v) ? null : v; };
-const showVal = (d, v) => v == null ? '' : (d === 'D800' && v >= 60 ? `${Math.floor(v / 60)}:${(v % 60).toFixed(2).padStart(5, '0').replace('.', ',')}` : String(v).replace('.', ','));
+const showVal = (d, v) => v == null ? '' : (E.disc(d)[2].t && v >= 60 ? `${Math.floor(v / 60)}:${(v % 60).toFixed(2).padStart(5, '0').replace('.', ',')}` : String(v).replace('.', ','));
 const compName = c => (c.name && String(c.name).trim()) || (E.MK[c.type] ? E.MK[c.type].name : (c.results || []).map(r => E.disc(r.disc)[1]).join(', ') || 'Wettkampf');
 let cp = null;
 function newComp(type) { return { id: 'c' + Date.now().toString(36), type: type || 'single', date: todayStr(), date2: '', important: false, points: '',
@@ -1038,7 +1042,8 @@ function renderMore() {
   const y = S.settings.birthYear; $('stAge').textContent = y ? `Altersklasse ${new Date().getFullYear()}: ${E.ageClass(y, todayStr())} · ${new Date().getFullYear() + 1}: ${E.ageClass(y, (new Date().getFullYear() + 1) + '-06-01')}` : 'Bestimmt die Geräte im Mehrkampf (U18: Kugel 3 kg, Speer 500 g).';
   const plan = S.settings.plan || DEFAULT_PLAN;
   $('stPlan').innerHTML = [1, 2, 3, 4, 5, 6, 0].map(d => `<div class="row2" style="margin-bottom:6px;align-items:center"><span>${WD[d]}</span><select data-d="${d}" aria-label="${WD[d]}"><option value="">frei</option><option value="bahn"${plan[d] === 'bahn' ? ' selected' : ''}>Bahn</option><option value="kraft"${plan[d] === 'kraft' ? ' selected' : ''}>Kraft</option></select></div>`).join('');
-  $('seedCard').hidden = !!S.settings.seeded || !SEED.length;
+  $('seedOffer').hidden = !!S.settings.seeded || !SEED.length;
+  renderPB();
   $('seedList').innerHTML = SEED.map(([d, id, v, w]) => `<div class="it" style="padding:8px 12px"><div class="h"><span>${esc(E.disc(id)[1])} · Saison ${esc(E.season(d).replace('H', 'Halle ').replace('F', ''))}</span><b>${esc(E.fmtVal(id, v))}${w != null ? ` (${w > 0 ? '+' : ''}${String(w).replace('.', ',')})` : ''}</b></div></div>`).join('');
   $('exList').innerHTML = [['E-MOB', 'Beweglichkeit'], ['E-PRA', 'Vorbeugung'], ['E-KOO', 'Koordination'], ['E-TEC', 'Technik ohne Tempo'], ['E-REG', 'Erholung'], ['E-NEB', 'Mehrkampf']].map(([g, n]) =>
     `<h3 style="font-size:18px;margin:12px 0 6px">${n}</h3>` + E.EX.filter(e => e.id.startsWith(g)).map(e => `<div class="muted" style="color:var(--ink)">${esc(e.name)} <span class="muted">· ${esc(e.amount)} · ${esc(e.dur)}</span></div>`).join('')).join('');
@@ -1052,6 +1057,41 @@ $('seedBtn').onclick = () => {
   for (const [d, id, v, w] of SEED) S.comps.push({ id: 'h-' + d + '-' + id, date: d, type: 'single', history: true, discs: [id], results: [{ disc: id, value: v, wind: w == null ? null : w }] });
   S.settings.seeded = true; persist('comps'); persist('settings'); $('seedMsg').textContent = 'Übernommen.'; renderMore();
 };
+
+// Frühere Bestleistungen manuell
+function seasonOptions() {
+  const T = todayStr(), y = +T.slice(0, 4), m = +T.slice(5, 7), cur = E.season(T), out = [];
+  const hy = cur[0] === 'H' ? +cur.slice(1, 5) : y - 1, fy = cur[0] === 'F' ? y : (m >= 11 ? y : y - 1);
+  for (let k = 0; k < 6; k++) {
+    out.push([`H${hy - k}/${hy - k + 1}`, `Halle ${String(hy - k).slice(2)}/${String(hy - k + 1).slice(2)}`, `${hy - k + 1}-02-01`]);
+    out.push([`F${fy - k}`, `Freiluft ${fy - k}`, `${fy - k}-07-01`]);
+  }
+  return out.sort((a, b) => a[2] < b[2] ? 1 : -1);
+}
+function renderPB() {
+  if (!$('pbDisc').options.length) {
+    $('pbDisc').innerHTML = E.DISCS.map(([id, n]) => `<option value="${id}">${esc(n)}</option>`).join('');
+    $('pbSeason').innerHTML = seasonOptions().map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join('');
+  }
+  $('pbWindW').hidden = !E.disc($('pbDisc').value)[2].wind;
+  const hist = S.comps.filter(c => c.history).sort((a, b) => a.date < b.date ? 1 : -1);
+  $('pbList').innerHTML = hist.map(c => { const r = (c.results || [])[0] || {};
+    return `<div class="it" style="padding:8px 0"><div class="h"><span>${esc(E.disc(r.disc)[1])} · ${esc(E.season(c.date).replace(/^H(\d{2})(\d{2})\/\d{2}(\d{2})$/, 'Halle $2/$3').replace(/^F/, 'Freiluft '))}</span><b>${esc(E.fmtVal(r.disc, r.value))}${r.wind != null ? ` (${r.wind > 0 ? '+' : ''}${esc(String(r.wind).replace('.', ','))})` : ''}</b></div><div class="acts"><button data-pbdel="${esc(c.id)}">Entfernen</button></div></div>`; }).join('');
+}
+$('pbDisc').onchange = renderPB;
+$('pbAdd').onclick = () => {
+  const disc = $('pbDisc').value, key = $('pbSeason').value, v = parseVal($('pbVal').value), w = E.disc(disc)[2].wind ? parseVal($('pbWind').value) : null;
+  if (v == null) { $('pbMsg').textContent = 'Bitte eine Leistung eintragen, z. B. 8,75.'; return; }
+  const opt = seasonOptions().find(o => o[0] === key); let date = opt[2];
+  const yest = E.add(todayStr(), -1); if (date > yest) date = yest; // laufende Saison: auf gestern datieren
+  S.comps = S.comps.filter(c => !(c.history && E.season(c.date) === key && (c.results || [])[0] && c.results[0].disc === disc));
+  S.comps.push({ id: 'h-' + key.replace('/', '-') + '-' + disc, date, type: 'single', history: true, discs: [disc], results: [{ disc, value: v, wind: w }] });
+  persist('comps'); $('pbVal').value = ''; $('pbWind').value = '';
+  $('pbMsg').textContent = `${E.disc(disc)[1]}: ${E.fmtVal(disc, v)} eingetragen.`; renderPB();
+};
+$('pbList').onclick = e => { const b = e.target.closest('[data-pbdel]'); if (!b) return;
+  if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Wirklich entfernen?'; return; }
+  S.comps = S.comps.filter(c => c.id !== b.dataset.pbdel); persist('comps'); renderPB(); };
 
 // Export / Import
 async function offer(filename, data) {
