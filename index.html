@@ -103,6 +103,8 @@ details.note.done p{margin-top:6px;color:var(--ink-soft)}
 .note.lob{background:var(--lime);border:0;border-radius:var(--rm);padding:var(--sm);margin-top:var(--sxs)}
 .ex{margin-top:var(--sxs);padding-top:var(--sxs);border-top:1px solid var(--line)}
 .ex b{display:block;font-weight:500}
+.more-ex summary{cursor:pointer;margin-top:var(--sxs);font-size:15px;text-decoration:underline;min-height:36px;display:flex;align-items:center}
+.more-ex .ex:first-of-type{margin-top:4px}
 .acts2{display:flex;flex-wrap:wrap;gap:var(--sxs);margin-top:var(--sm)}
 .acts2 [hidden]{display:none}
 #v-heute.alert .hero{flex:0 0 auto}
@@ -115,7 +117,7 @@ details.note.done p{margin-top:6px;color:var(--ink-soft)}
   <div class="hero"><div class="in">
     <p class="eb" id="hdrDay">Heute</p>
     <h1 id="hdrTitle">Hallo,</h1>
-    <div id="askName" class="askn" hidden><label for="nameIn">Wie heißt du?</label><div class="askrow"><input type="text" id="nameIn" autocomplete="given-name" placeholder="Vorname"><button class="btn" id="nameSave">Passt</button></div></div>
+    <div id="askName" class="askn" hidden><label for="nameIn">Wie heißt du?</label><div class="askrow"><input type="text" id="nameIn" autocomplete="given-name" placeholder="Vorname"><button class="btn" id="nameSave">OK</button></div></div>
     <div class="ph" id="hdrPhase">Phase wird berechnet</div>
     <div class="count" id="hdrCount" hidden></div>
     <div class="sync" id="sync"></div>
@@ -141,6 +143,7 @@ details.note.done p{margin-top:6px;color:var(--ink-soft)}
 .form .pagehead p{margin:var(--s2xs) 0 0;max-width:50ch}
 .f{margin:0 0 var(--sm)}
 .f>label,.f>.l{display:block;font-weight:500;margin-bottom:var(--s2xs)}
+.f>label.btn{display:inline-flex;margin:0 8px var(--sxs) 0}
 .seg{display:flex;flex-wrap:wrap;gap:8px}
 .seg button,.pill{min-height:38px;min-width:38px;padding:0 14px;border-radius:999px;border:0;box-shadow:inset 0 0 0 1px rgba(17,17,17,.25);background:var(--paper);cursor:pointer;font-weight:500;font-size:15px}
 .cat .more{flex:1 1 100%;display:none;padding:4px 0 8px 30px}
@@ -149,6 +152,7 @@ details.note.done p{margin-top:6px;color:var(--ink-soft)}
 .ints button{width:100%;height:32px;border-radius:8px;border:0;box-shadow:inset 0 0 0 1px rgba(17,17,17,.2);background:var(--paper);cursor:pointer;font-size:14px;padding:0}
 .ints button[aria-pressed=true]{background:var(--ink);color:var(--paper);box-shadow:none}
 .cat .ml{font-size:14px;color:var(--ink-soft)}
+.whys{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}.whys button{min-height:34px;padding:0 12px;border-radius:999px;border:0;box-shadow:inset 0 0 0 1px rgba(17,17,17,.25);background:var(--paper);cursor:pointer;font-size:14px}.whys button[aria-pressed=true]{background:var(--ink);color:var(--paper);box-shadow:none}
 .cat .cm{border:0;background:none;padding:4px 0;cursor:pointer;text-decoration:underline;font-size:14px}
 .cat textarea{min-height:60px;margin-top:4px}
 .seg button[aria-pressed=true],.pill[aria-pressed=true]{background:var(--ink);color:var(--paper);box-shadow:none}
@@ -251,11 +255,10 @@ details.hist summary{cursor:pointer;min-height:48px;display:flex;align-items:cen
     <div id="seedOffer"><div class="list" id="seedList" style="margin:10px 0"></div>
       <button class="btn" id="seedBtn">Diese Werte übernehmen</button><div class="saved" id="seedMsg" role="status"></div></div>
     <div class="row2 f" style="margin-bottom:8px"><div><label for="pbDisc">Disziplin</label><select id="pbDisc"></select></div><div><label for="pbSeason">Saison</label><select id="pbSeason"></select></div></div>
-    <div class="row2 f" style="margin-bottom:8px"><div><label for="pbVal">Leistung</label><input type="text" id="pbVal" inputmode="decimal" placeholder="z. B. 8,75"></div><div id="pbWindW"><label for="pbWind">Wind (optional)</label><input type="text" id="pbWind" inputmode="decimal" placeholder="z. B. -0,4"></div></div>
+    <div class="row2 f" style="margin-bottom:var(--sm)"><div><label for="pbVal">Leistung</label><input type="text" id="pbVal" inputmode="decimal" placeholder="z. B. 8,75"></div><div id="pbWindW"><label for="pbWind">Wind (optional)</label><input type="text" id="pbWind" inputmode="decimal" placeholder="z. B. -0,4"></div></div>
     <button class="btn" id="pbAdd">Bestleistung hinzufügen</button><div class="saved" id="pbMsg" role="status"></div>
     <div class="list" id="pbList"></div>
   </div>
-  <div class="f"><h3 class="sec" style="margin-top:0">Ideen für freie Tage</h3><div id="exList"></div></div>
   <div class="f"><h3 class="sec">Deine Daten</h3>
     <p class="muted" id="storeInfo">Deine Einträge werden gespeichert.</p>
     <p class="l" style="font-weight:500;margin:var(--ss) 0 6px">Mit der Trainerin teilen</p>
@@ -462,6 +465,9 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--paper);border-t
   const ratings = (c, cat, a, b) => { let up = 0, down = 0;
     for (const [, t] of trIn(c, a, b)) { const v = (t.cats || {})[cat]; if (v === 'up') up++; else if (v === 'down') down++; }
     return { up, down, n: up + down }; };
+  // Technik-👎: zählt nur, wenn kein anderer Grund (müde, Schmerz, anderes) angegeben ist
+  const techDown = (t, cat) => (t.cats || {})[cat] === 'down' && !['tired', 'pain', 'other'].includes((t.why || {})[cat]);
+  const techDowns = (c, cat, a, b) => trIn(c, a, b).filter(([, t]) => techDown(t, cat)).length;
 
   // ---------- Saisonphase ----------
   function phase(state, today) {
@@ -584,11 +590,11 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--paper);border-t
     const mkSoon = (n, imp) => c.real.some(cp => MK[cp.type] && cp.date > T && dn(cp.date) - dn(T) <= n && (!imp || cp.important));
     if (ph === 'P5' && mkSoon(10, true) && trIn(c, add(T, -6), T).some(([, t]) => (t.cats || {}).K17 !== undefined && (((t.int || {}).K17 != null ? t.int.K17 : t.rpe) || 0) >= 8)) h('R36');
     const P25 = ['P2', 'P3', 'P4', 'P5'].includes(ph);
-    if (P25 && ratings(c, 'K06', add(T, -20), T).down >= 3) h('R12');
-    if (P25 && ratings(c, 'K05', add(T, -20), T).down >= 3) h('R13');
+    if (P25 && techDowns(c, 'K06', add(T, -20), T) >= 3) h('R12');
+    if (P25 && techDowns(c, 'K05', add(T, -20), T) >= 3) h('R13');
     if (P25) { const k4 = c.tr.filter(([, t]) => (t.cats || {}).K04 !== undefined).slice(0, 3);
-      if (k4.filter(([, t]) => t.cats.K04 === 'down').length >= 2) h('R14'); }
-    if (P25 && ratings(c, 'K01', add(T, -20), T).down >= 3) h('R15');
+      if (k4.filter(([, t]) => techDown(t, 'K04')).length >= 2) h('R14'); }
+    if (P25 && techDowns(c, 'K01', add(T, -20), T) >= 3) h('R15');
     const enough = c.dataDays >= 14;
     if (enough && ['P3', 'P4'].includes(ph) && !trIn(c, add(T, -13), T).some(([, t]) => hasCats(t, ['K01', 'K02']))) h('R16');
     if (enough && !trIn(c, add(T, -13), T).some(([, t]) => hasCats(t, ['K10']))) h('R20');
@@ -601,15 +607,18 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--paper);border-t
   function pickExercise(c, groups, seed) {
     const p7 = painRegions(c, add(c.today, -6), c.today); const hurt = Object.keys(p7);
     const pool = EX.filter(e => groups.some(g => e.id.startsWith(g)) && !e.regions.some(r => hurt.includes(r)));
-    if (!pool.length) return EX.find(e => e.id === 'E-REG-02');
-    return pool[(dn(c.today) + (seed || 0)) % pool.length];
+    if (!pool.length) return Object.assign({}, EX.find(e => e.id === 'E-REG-02'), { alts: [] });
+    const i = (dn(c.today) + (seed || 0)) % pool.length;
+    // bis zu 4 Alternativen aus derselben Gruppe, rotierend ab dem Hauptvorschlag
+    const alts = [], step = Math.max(1, Math.floor(pool.length / 5)); for (let k = 1; k < pool.length && alts.length < 4; k++) { const e = pool[(i + k * step) % pool.length]; if (e !== pool[i] && !alts.includes(e)) alts.push(e); }
+    return Object.assign({}, pool[i], { alts });
   }
   function freeHints(c, ph, act, trainingFired7) {
     const T = c.today, out = [];
     const painW = act.some(id => ['R01', 'R02', 'R03', 'R04', 'R33'].includes(id));
     const loadW = act.some(id => ['R05', 'R06', 'R07', 'R08', 'R09', 'R10', 'R11'].includes(id));
     if (painW) return [{ id: 'R22', vars: {} }];
-    if (ph === 'P5' && c.real.some(cp => cp.date > T && dn(cp.date) - dn(T) <= 2)) out.push({ id: 'R25', vars: {} });
+    if (ph === 'P5' && c.real.some(cp => cp.date > T && dn(cp.date) - dn(T) <= 2)) { const e = pickExercise(c, ['E-MOB']); out.push({ id: 'R25', vars: {}, ex: e }); }
     const y = add(T, -1), yt = (c.state.trainings || {})[y];
     if ((yt && (yt.rpe || 0) >= 8) || c.real.some(cp => c.days(cp).includes(y)) || loadW) { const e = pickExercise(c, ['E-REG']); out.push({ id: 'R23', vars: { ex: e.name }, ex: e }); }
     if (loadW) return out;
@@ -710,7 +719,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--paper);border-t
     // R24 braucht: R12/R13/R14 in den letzten 7 Tagen ausgelöst
     let fired7 = false;
     if (!(opts && opts.noRecursion)) for (let k = 0; k <= 6 && !fired7; k++) {
-      const sub = ctx(state, add(today, -k)); fired7 = trainingHints(sub, phase(state, add(today, -k))).some(h => ['R12', 'R13', 'R14'].includes(h.id)); }
+      const sub = ctx(state, add(today, -k)); fired7 = trainingHints(sub, phase(state, add(today, -k))).some(h => ['R12', 'R13', 'R14', 'R15'].includes(h.id)); }
     const fh = c.isFree(today) ? freeHints(c, ph, active, fired7).sort(byPrio) : [];
     const lob = lobPick(c, lobCandidates(c, ph), active, opts && opts.lobLog);
     const pack = x => x && Object.assign({}, x, { type: RULES[x.id][0], prio: RULES[x.id][1], text: text(x.id, x.vars) });
@@ -872,7 +881,8 @@ function renderToday() {
   for (const w of open.slice(0, 2)) h += card('warn', 'Achte auf dich', w.text,
     `<button class="x" data-dismiss="${w.id}" aria-label="Ausblenden – erscheint in ${DISMISS_DAYS} Tagen wieder, falls es noch zutrifft">✕</button><div class="ackrow"><button class="pill ack" data-ack="${w.id}" data-sig="${esc(w.sig)}">Habe ich besprochen</button>${PAIN.includes(w.id) ? '<button class="pill ack" data-painfree="1">Keine Schmerzen mehr</button>' : ''}</div>`);
   if (r.training) h += card('', r.nextBahn === T ? 'Für heute' : 'Für ' + WD[E.dow(r.nextBahn)], r.training.text);
-  if (r.free) h += card('', 'Dein freier Tag', r.free.text, r.free.ex ? `<div class="ex"><b>${esc(r.free.ex.name)}</b><span class="small">${esc(r.free.ex.amount)} · ${esc(r.free.ex.dur)}</span></div>` : '');
+  if (r.free) { const ex = r.free.ex, line = e => `<b>${esc(e.name)}</b><span class="small">${esc(e.amount)} · ${esc(e.dur)}</span>`;
+    h += card('', 'Dein freier Tag', r.free.text, ex ? `<div class="ex">${line(ex)}</div>${ex.alts && ex.alts.length ? `<details class="more-ex"><summary>Weitere Ideen (${ex.alts.length})</summary>${ex.alts.map(a => `<div class="ex">${line(a)}</div>`).join('')}</details>` : ''}` : ''); }
   if (r.lobShown && !(S.settings.lobHidden === T)) h += card('lob', 'Gut gemacht', r.lobShown.text, '<button class="x" data-hidelob="1" aria-label="Ausblenden">✕</button>');
   for (const w of closed) h += `<details class="note done"><summary><span class="eb">Achte auf dich · ${w.resolved ? 'Schmerzen abgeklungen' : 'besprochen'}</span></summary><p>${esc(w.text)}</p></details>`;
   if (!h && !r.allWarnings.some(isHidden)) h = card('', 'Alles gut', kind === 'bahn' ? 'Viel Spaß beim Training heute! Trag hinterher ein, wie es lief.' : 'Gerade gibt es keinen besonderen Hinweis. Weiter so!');
@@ -923,10 +933,11 @@ $('ciSave').onclick = () => {
 
 // ---------------- Training ----------------
 const DEF_MIN = 120;
-let tr = { cats: {}, int: {}, notes: {}, rpe: null, min: DEF_MIN, note: '' }, open = {};
+let tr = { cats: {}, int: {}, notes: {}, why: {}, rpe: null, min: DEF_MIN, note: '' }, open = {};
+const WHY = [['tech', 'Technik'], ['tired', 'müde'], ['pain', 'Schmerz'], ['other', 'anderes']];
 function fillTraining(date) {
-  $('trDate').value = date; tr = Object.assign({ cats: {}, int: {}, notes: {}, rpe: null, min: DEF_MIN, note: '' }, JSON.parse(JSON.stringify(S.trainings[date] || {})));
-  tr.int = tr.int || {}; tr.notes = tr.notes || {}; open = {};
+  $('trDate').value = date; tr = Object.assign({ cats: {}, int: {}, notes: {}, why: {}, rpe: null, min: DEF_MIN, note: '' }, JSON.parse(JSON.stringify(S.trainings[date] || {})));
+  tr.int = tr.int || {}; tr.notes = tr.notes || {}; tr.why = tr.why || {}; open = {};
   $('trMin').value = tr.min || DEF_MIN; $('trNote').value = tr.note || '';
   $('trMsg').textContent = S.trainings[date] ? `Du änderst den Eintrag vom ${fmtShort(date)}.` : (date !== todayStr() ? `Du trägst das Training vom ${fmtShort(date)} nach.` : '');
   drawTraining();
@@ -935,14 +946,15 @@ function drawTraining() {
   $('catList').innerHTML = E.CATS.filter(([id]) => id !== 'K12').map(([id, n]) => { const sel = id in tr.cats, v = tr.cats[id], iv = tr.int[id], nt = tr.notes[id] || '';
     const showNote = open[id] || nt;
     return `<div class="cat${sel ? ' sel' : ''}" data-id="${id}"><button class="nm" aria-pressed="${sel}">${esc(n)}</button><span class="rt"><button data-r="up" aria-pressed="${v === 'up'}" aria-label="lief gut">👍</button><button data-r="down" aria-pressed="${v === 'down'}" aria-label="lief nicht gut">👎</button></span>
-      <div class="more"><span class="ml">Intensität</span><div class="ints" role="group" aria-label="Intensität ${esc(n)}">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(k => `<button data-i="${k}" aria-pressed="${iv === k}">${k}</button>`).join('')}</div>
+      <div class="more">${v === 'down' ? `<span class="ml">Woran lag es? (optional)</span><div class="whys" role="group" aria-label="Grund ${esc(n)}">${WHY.map(([k, l]) => `<button data-w="${k}" aria-pressed="${tr.why[id] === k}">${l}</button>`).join('')}</div>` : ''}<span class="ml">Intensität</span><div class="ints" role="group" aria-label="Intensität ${esc(n)}">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(k => `<button data-i="${k}" aria-pressed="${iv === k}">${k}</button>`).join('')}</div>
       ${showNote ? `<textarea data-n="${id}" aria-label="Kommentar ${esc(n)}" placeholder="Was ist dir aufgefallen?">${esc(nt)}</textarea>` : `<button class="cm" data-c="1">+ Kommentar</button>`}</div></div>`; }).join('');
   segButtons($('rpe'), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(v => [v, v]), tr.rpe, v => { tr.rpe = +v; drawTraining(); });
   segButtons($('minPre'), [[90, '90'], [120, '120'], [150, '150']], tr.min, v => { tr.min = +v; $('trMin').value = v; drawTraining(); });
 }
 $('catList').onclick = e => { const row = e.target.closest('.cat'); if (!row || e.target.tagName === 'TEXTAREA') return; const id = row.dataset.id;
-  const r = e.target.closest('[data-r]'), i = e.target.closest('[data-i]'), c = e.target.closest('[data-c]');
-  if (r) tr.cats[id] = tr.cats[id] === r.dataset.r ? null : r.dataset.r;
+  const r = e.target.closest('[data-r]'), i = e.target.closest('[data-i]'), c = e.target.closest('[data-c]'), wy = e.target.closest('[data-w]');
+  if (r) { tr.cats[id] = tr.cats[id] === r.dataset.r ? null : r.dataset.r; if (tr.cats[id] !== 'down') delete tr.why[id]; }
+  else if (wy) tr.why[id] = tr.why[id] === wy.dataset.w ? undefined : wy.dataset.w;
   else if (i) tr.int[id] = tr.int[id] === +i.dataset.i ? undefined : +i.dataset.i;
   else if (c) open[id] = true;
   else if (e.target.closest('.nm')) { if (id in tr.cats) { delete tr.cats[id]; delete tr.int[id]; } else tr.cats[id] = null; }
@@ -957,8 +969,12 @@ $('trSave').onclick = () => {
   if (!Object.keys(tr.cats).length) { $('trMsg').textContent = 'Tipp mindestens einen Inhalt an.'; return; }
   if (!tr.rpe) { $('trMsg').textContent = 'Wie anstrengend war es? Tipp eine Zahl an.'; return; }
   const keep = o => Object.fromEntries(Object.entries(o || {}).filter(([k, v]) => k in tr.cats && v != null && v !== ''));
-  S.trainings[d] = { cats: tr.cats, int: keep(tr.int), notes: keep(tr.notes), rpe: tr.rpe, min: +$('trMin').value || null, note: $('trNote').value.slice(0, 500) };
-  persist(monthOf(d)); $('trMsg').textContent = `Training vom ${fmtShort(d)} ist eingetragen.`; setTimeout(() => go('heute'), 900);
+  S.trainings[d] = { cats: tr.cats, int: keep(tr.int), notes: keep(tr.notes), why: keep(tr.why), rpe: tr.rpe, min: +$('trMin').value || null, note: $('trNote').value.slice(0, 500) };
+  persist(monthOf(d)); $('trMsg').textContent = `Training vom ${fmtShort(d)} ist eingetragen.`;
+  const ciT = S.checkins[d], painLogged = ciT && ciT.pain && !ciT.painFree;
+  if (d === todayStr() && Object.values(S.trainings[d].why).includes('pain') && !painLogged) {
+    setTimeout(() => { go('checkin'); ci.pain = 'yes'; drawCheckin(); $('ciMsg').textContent = 'Du hast Schmerz als Grund angegeben. Wo tut es weh?'; }, 700); return; }
+  setTimeout(() => go('heute'), 900);
 };
 
 // ---------------- Wettkämpfe ----------------
@@ -1045,8 +1061,6 @@ function renderMore() {
   $('seedOffer').hidden = !!S.settings.seeded || !SEED.length;
   renderPB();
   $('seedList').innerHTML = SEED.map(([d, id, v, w]) => `<div class="it" style="padding:8px 12px"><div class="h"><span>${esc(E.disc(id)[1])} · Saison ${esc(E.season(d).replace('H', 'Halle ').replace('F', ''))}</span><b>${esc(E.fmtVal(id, v))}${w != null ? ` (${w > 0 ? '+' : ''}${String(w).replace('.', ',')})` : ''}</b></div></div>`).join('');
-  $('exList').innerHTML = [['E-MOB', 'Beweglichkeit'], ['E-PRA', 'Vorbeugung'], ['E-KOO', 'Koordination'], ['E-TEC', 'Technik ohne Tempo'], ['E-REG', 'Erholung'], ['E-NEB', 'Mehrkampf']].map(([g, n]) =>
-    `<h3 style="font-size:18px;margin:12px 0 6px">${n}</h3>` + E.EX.filter(e => e.id.startsWith(g)).map(e => `<div class="muted" style="color:var(--ink)">${esc(e.name)} <span class="muted">· ${esc(e.amount)} · ${esc(e.dur)}</span></div>`).join('')).join('');
 }
 $('stSave').onclick = () => {
   S.settings.name = $('stName').value.trim().slice(0, 40); const y = +$('stYear').value; S.settings.birthYear = y >= 2000 && y <= 2020 ? y : null;
@@ -1110,7 +1124,7 @@ function buildCsv() {
   const dates = [...new Set([...Object.keys(S.checkins), ...Object.keys(S.trainings), ...Object.keys(S.fired)])].sort();
   const rows = dates.map(d => { const c = S.checkins[d] || {}, t = S.trainings[d] || {}, f = S.fired[d] || {};
     return [d, WD[E.dow(d)], c.sleep, c.energy, c.pain == null ? '' : c.pain ? 'ja' : 'nein', (c.regions || []).join(' '),
-      Object.entries(t.cats || {}).map(([k, v]) => k + (v === 'up' ? '+' : v === 'down' ? '-' : '') + (t.int && t.int[k] ? ':' + t.int[k] : '')).join(' '), t.rpe, t.min, t.note, Object.entries(t.notes || {}).map(([k, n]) => k + ': ' + n).join(' | '),
+      Object.entries(t.cats || {}).map(([k, v]) => k + (v === 'up' ? '+' : v === 'down' ? '-' : '') + (t.int && t.int[k] ? ':' + t.int[k] : '') + (t.why && t.why[k] ? '[' + ({ tech: 'Technik', tired: 'müde', pain: 'Schmerz', other: 'anderes' })[t.why[k]] + ']' : '')).join(' '), t.rpe, t.min, t.note, Object.entries(t.notes || {}).map(([k, n]) => k + ': ' + n).join(' | '),
       (f.w || []).join(' '), f.t, f.f, f.l ? f.l.id : '', E.phase(S, d)]; });
   const comps = S.comps.slice().sort((a, b) => a.date < b.date ? -1 : 1).flatMap(c => (c.results || []).filter(r => r.value != null).map(r =>
     ['Wettkampf', c.date, c.type, c.history ? 'früher' : '', r.disc, String(r.value).replace('.', ','), r.wind == null ? '' : String(r.wind).replace('.', ','), c.points || '']));
