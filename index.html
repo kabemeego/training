@@ -35,6 +35,20 @@ button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--pink);outline-offset:2px}
 a{color:var(--ink);text-decoration:underline}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.kopf{margin-top:var(--ss);padding:var(--ss);border-radius:var(--rm);background:rgba(17,17,17,.04)}
+.kopf .kq{font:500 13px/1.3 Roboto,Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);margin:0 0 4px}
+.kopf h4,.cday h4{margin:0 0 6px;font-size:17px}
+.kopf p{margin:0 0 8px}
+.kopf .kein{margin-top:8px}
+.rate{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.rate .pill{font-size:14px;min-height:34px}
+.rate .pill.on{background:var(--ink);color:var(--paper)}
+.note.comp{border:0;border-radius:var(--rm);box-shadow:inset 0 0 0 1.5px var(--ink);padding:var(--sm);margin-bottom:var(--sxs)}
+.cday{display:grid;gap:10px;margin-top:var(--ss)}
+.cday ul{margin:0;padding-left:20px}.cday li{margin:2px 0}
+.fav{margin-top:var(--ss)}
+.krow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}
+.krow .rate{margin:0}
 </style>
 </head>
 <body>
@@ -103,6 +117,16 @@ details.note.done p{margin-top:6px;color:var(--ink-soft)}
 .note.lob{background:var(--lime);border:0;border-radius:var(--rm);padding:var(--sm);margin-top:var(--sxs)}
 .ex{margin-top:var(--sxs);padding-top:var(--sxs);border-top:1px solid var(--line)}
 .ex b{display:block;font-weight:500}
+.prog{margin-top:var(--sxs)}
+.exd{border-top:1px solid var(--line)}
+.exd summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:10px 0;min-height:52px}
+.exd summary::-webkit-details-marker{display:none}
+.exd .num{flex:none;width:26px;height:26px;border-radius:999px;background:var(--ink);color:var(--paper);font:500 14px/26px Roboto,sans-serif;text-align:center}
+.exd .exn{flex:1;display:flex;flex-direction:column}.exd .exn b{font-weight:500}
+.exd .sg{flex:none;font-size:14px;text-decoration:underline;color:var(--ink-soft)}
+.exd[open] .sg{color:var(--ink)}
+.exd ol{margin:0 0 8px;padding-left:22px}.exd ol li{margin-bottom:4px}
+.exd p{margin:0 0 6px}.exd p.small{margin-bottom:12px}
 .more-ex summary{cursor:pointer;margin-top:var(--sxs);font-size:15px;text-decoration:underline;min-height:36px;display:flex;align-items:center}
 .more-ex .ex:first-of-type{margin-top:4px}
 .acts2{display:flex;flex-wrap:wrap;gap:var(--sxs);margin-top:var(--sm)}
@@ -250,6 +274,9 @@ details.hist summary{cursor:pointer;min-height:48px;display:flex;align-items:cen
     <div class="f"><span class="l">Wochenplan</span><div id="stPlan"></div></div>
     <button class="btn" id="stSave">Speichern</button><div class="saved" id="stMsg" role="status"></div>
   </div>
+  <div class="panel" id="kopfCard"><p class="eb">Freie Tage</p><h3>Deine Kopf-Tipps</h3>
+    <p class="small" style="color:var(--ink);margin:6px 0 12px">Hier siehst du alle Tipps und kannst deine Bewertung ändern. Noch mal tippen hebt sie auf.</p>
+    <div id="kopfList"></div></div>
   <div class="panel" id="pbCard"><p class="eb">Frühere Saisons</p><h3>Deine Bestleistungen</h3>
     <p class="small" style="color:var(--ink);margin:6px 0 12px">Trag hier deine Saisonbestleistungen aus früheren Jahren ein. Dann erkennt die App, wann du sie übertriffst. Sie zählen nicht als Wettkampf und verändern deine Saisonphase nicht.</p>
     <div id="seedOffer"><div class="list" id="seedList" style="margin:10px 0"></div>
@@ -298,7 +325,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--paper);border-t
    Quelle aller IDs, Schwellen und Texte: Dokument "Trainings-App Regelwerk v1.1". */
 (function (root) {
   'use strict';
-  const VERSION = 'v1.1';
+  const VERSION = 'v1.2';
 
   // ---------- Kataloge (IDs stabil, nie löschen) ----------
   const CATS = [
@@ -325,45 +352,10 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--paper);border-t
   const MAIN = { D60: [0.25, 0.15], D100: [0.4, 0.3], D200: [0.6, 0.4], WEIT: [0.30, 0.20] }; // [R06 Abfall, R31 Konstanz]
   const JUMP_CATS = ['K05', 'K06', 'K07', 'K14'];
 
-  const EX = [
-    ['E-MOB-01', 'Hüftbeuger-Dehnung im Halbkniestand', '2×45 s je Seite', '4 min', ['B08']],
-    ['E-MOB-02', 'Ausfallschritt mit Rotation („World’s greatest stretch“)', '5 je Seite', '4 min', ['B08', 'B09']],
-    ['E-MOB-03', '90/90-Hüftrotation im Sitz', '8 je Seite', '3 min', ['B08']],
-    ['E-MOB-04', 'Knie zur Wand (Sprunggelenk)', '10 je Seite', '3 min', ['B03', 'B01']],
-    ['E-MOB-05', 'Brustwirbelsäulen-Rotation im Vierfüßlerstand', '8 je Seite', '3 min', ['B09', 'B11']],
-    ['E-MOB-06', 'Beinpendel vor/zurück und seitlich', '10 je Richtung', '3 min', ['B08', 'B06']],
-    ['E-PRA-01', 'Langsames Fersenheben beidbeinig', '3×12', '5 min', ['B01', 'B02', 'B03']],
-    ['E-PRA-02', 'Einbeiniges Wadenheben halten', '3×30 s', '4 min', ['B01', 'B02', 'B03']],
-    ['E-PRA-03', '„Kurzer Fuß“ (Fußgewölbe aktivieren)', '3×10×5 s', '4 min', ['B02']],
-    ['E-PRA-04', 'Seitstütz', '3×20–30 s je Seite', '4 min', ['B09', 'B11', 'B12']],
-    ['E-PRA-05', 'Einbeinige Hüftbrücke', '3×10 je Seite', '5 min', ['B06', 'B09']],
-    ['E-PRA-06', 'Wandsitz', '3×30 s', '3 min', ['B05', 'B07']],
-    ['E-PRA-07', 'Hüftbrücke mit Fersen auf Stuhl', '3×8', '4 min', ['B06', 'B09']],
-    ['E-KOO-01', 'Einbeinstand mit Kopfdrehen oder Augen zu', '3×30 s je Seite', '4 min', ['B02', 'B03']],
-    ['E-KOO-02', 'Sprint-Armarbeit im Stand vor dem Spiegel', '3×20 s', '3 min', ['B11']],
-    ['E-KOO-03', 'Langsamer Fußgelenkslauf im Gehen', '4×15 m', '4 min', ['B02', 'B03', 'B01']],
-    ['E-KOO-04', 'Schrittmuster im Gehen (Leiter oder Kreidelinien)', 'locker', '5 min', ['B02']],
-    ['E-KOO-05', 'Ball prellen oder fangen im Einbeinstand', 'locker', '5 min', ['B02', 'B11', 'B12']],
-    ['E-KOO-06', 'Rückwärtsgehen auf einer Linie', 'locker', '3 min', []],
-    ['E-TEC-01', 'Anlaufrhythmus vorstellen und die letzten Schritte mitzählen', '–', '5 min', []],
-    ['E-TEC-02', 'Vorletzten Schritt im Gehen imitieren (lang–kurz, flach)', '4×10 m', '5 min', ['B02', 'B03', 'B01']],
-    ['E-TEC-03', 'Absprung-Imitation im Gehen mit Knie- und Armeinsatz, ohne Sprung', '3×6', '4 min', ['B05', 'B03']],
-    ['E-TEC-04', 'Startstellung einnehmen und Körpervorlage halten', '5×10 s', '3 min', ['B11', 'B12']],
-    ['E-TEC-05', 'Stabübergabe trocken mit Kommando, im Stand oder Gehen', 'locker', '5 min', []],
-    ['E-TEC-06', 'Eigene Sprungvideos ansehen und einen Punkt notieren', '–', '10 min', []],
-    ['E-REG-01', 'Spaziergang', '–', '20–30 min', []],
-    ['E-REG-02', 'Ruhige Atemübung mit langem Ausatmen', '–', '5 min', []],
-    ['E-REG-03', 'Faszienrolle sanft für Oberschenkel und Wade', '–', '5–8 min', ['B06', 'B07']],
-    ['E-REG-04', 'Sehr lockeres Radfahren oder Schwimmen', '–', '15–20 min', ['B11']],
-    ['E-REG-05', 'Beine hochlegen und entspannen', '–', '10 min', []],
-    ['E-REG-06', '30 Minuten vor dem Schlafen ohne Bildschirm', '–', '30 min', []],
-    ['E-NEB-01', 'Hürdensitz-Mobilität im Wechsel', '2×8 je Seite', '4 min', ['B08', 'B05']],
-    ['E-NEB-02', 'Nachziehbein-Imitation an der Wand, langsam', '3×8 je Seite', '4 min', ['B08']],
-    ['E-NEB-03', 'Speer-Abwurfposition halten, Schattenwurf mit Handtuch', '3×6', '4 min', ['B09', 'B11', 'B12']],
-    ['E-NEB-04', 'Kugel-Standstoß als Imitation ohne Gerät', '3×6', '3 min', ['B09', 'B11', 'B12']],
-    ['E-NEB-05', 'Hochsprung-Bogen im Gehen mit Absprung-Imitation, ohne Sprung', '4× je Seite', '4 min', ['B05', 'B08']],
-    ['E-NEB-06', 'Schulter-Außenrotation mit leichtem Theraband', '2×12 je Seite', '4 min', ['B09', 'B11', 'B12']]
-  ].map(([id, name, amount, dur, regions]) => ({ id, name, amount, dur, regions }));
+  const EX = [{"id": "E-MOB-01", "name": "Hüftbeuger-Dehnung im Halbkniestand", "amount": "2×45 s je Seite", "dur": "4 min", "regions": ["B08"], "steps": ["Knie auf eine weiche Unterlage, der andere Fuß steht vorne (Ausfallschritt-Kniestand).", "Po anspannen und das Becken leicht aufrichten. Dann die Hüfte langsam nach vorne schieben, bis vorne in der Leiste ein Ziehen kommt.", "Oberkörper aufrecht, 45 Sekunden halten, Seite wechseln."], "cue": "Nicht ins Hohlkreuz fallen – die Dehnung kommt aus dem angespannten Po.", "why": "Eine freie Hüftstreckung hilft beim Abdruck im Sprint und beim Absprung.", "src": "Physiotherapie-Standard", "srcKey": "PHYSIO", "off": "Kein Wirkungsnachweis für Leistung oder Verletzungsschutz an freien Tagen"}, {"id": "E-MOB-02", "name": "Tiefer Ausfallschritt mit Oberkörperaufdrehen", "amount": "5 je Seite", "dur": "4 min", "regions": ["B08", "B09"], "steps": ["Großer Ausfallschritt nach vorne, das hintere Bein bleibt lang.", "Die Hand auf der Seite des hinteren Beins neben den vorderen Fuß stützen.", "Den anderen Arm nach oben aufdrehen, der Blick folgt der Hand. Zurück und wiederholen."], "cue": "Das vordere Knie bleibt über dem Fuß und knickt nicht nach innen.", "why": "Mobilisiert Hüfte, Oberschenkelrückseite und oberen Rücken in einer Bewegung.", "src": "Übungsdatenbank der Landessportbünde (VIBSS, Prävention)", "srcKey": "VIBSS", "off": "Kein Wirkungsnachweis für Leistung oder Verletzungsschutz an freien Tagen"}, {"id": "E-MOB-03", "name": "90/90-Hüftrotation im Sitz", "amount": "8 je Seite", "dur": "3 min", "regions": ["B08"], "steps": ["Im Sitz: das vordere Bein liegt im rechten Winkel vor dir, das hintere im rechten Winkel seitlich nach hinten.", "Mit aufrechtem Oberkörper beide Knie langsam zur anderen Seite drehen, bis das Bild gespiegelt ist.", "Die Hände dürfen hinter dem Körper stützen."], "cue": "Langsam und ohne Schwung – nur so weit, wie es ohne Zwicken geht.", "why": "Hält die Drehbeweglichkeit der Hüfte, die du in der Kurve und über der Hürde brauchst.", "src": "Gängige Trainingspraxis – von der Trainerin zu prüfen", "srcKey": "PRAXIS", "off": "Kein Wirkungsnachweis für Leistung oder Verletzungsschutz an freien Tagen"}, {"id": "E-MOB-04", "name": "Knie zur Wand (Sprunggelenk)", "amount": "10 je Seite", "dur": "3 min", "regions": ["B03", "B01"], "steps": ["Schrittstellung vor einer Wand, der vordere Fuß steht etwa eine Handbreit entfernt.", "Das vordere Knie langsam Richtung Wand schieben, die Ferse bleibt am Boden.", "Wenn es leicht geht, den Fuß ein Stück weiter weg setzen."], "cue": "Das Knie zeigt über den zweiten Zeh, die Ferse hebt nicht ab.", "why": "Ein bewegliches Sprunggelenk ist wichtig für Starts und Landungen.", "src": "Physiotherapie-Standard", "srcKey": "PHYSIO", "off": "Kein Wirkungsnachweis für Leistung oder Verletzungsschutz an freien Tagen"}, {"id": "E-MOB-05", "name": "Drehung des oberen Rückens im Vierfüßlerstand", "amount": "8 je Seite", "dur": "3 min", "regions": ["B09", "B11"], "steps": ["Vierfüßlerstand, eine Hand an den Hinterkopf legen.", "Den Ellbogen nach unten Richtung anderer Hand führen, dann nach oben aufdrehen. Der Blick folgt dem Ellbogen.", "Langsam 8-mal, dann Seite wechseln."], "cue": "Das Becken bleibt ruhig, die Drehung kommt aus dem oberen Rücken.", "why": "Ein beweglicher oberer Rücken macht die Armarbeit im Sprint freier.", "src": "Gängige Trainingspraxis – von der Trainerin zu prüfen", "srcKey": "PRAXIS", "off": "Kein Wirkungsnachweis für Leistung oder Verletzungsschutz an freien Tagen"}, {"id": "E-MOB-06", "name": "Beinpendel vor/zurück und seitlich", "amount": "10 je Richtung", "dur": "3 min", "regions": ["B08", "B06"], "steps": ["Seitlich an einer Wand festhalten und auf einem Bein stehen.", "Das freie Bein locker vor und zurück schwingen, danach vor dem Körper von Seite zu Seite.", "Je 10-mal, dann Bein wechseln."], "cue": "Oberkörper aufrecht, das Standbein leicht gebeugt.", "why": "Lockert Hüfte und Oberschenkelrückseite ohne Belastung.", "src": "Übungsdatenbank der Landessportbünde (VIBSS, Prävention)", "srcKey": "VIBSS", "off": "Kein Wirkungsnachweis für Leistung oder Verletzungsschutz an freien Tagen"}, {"id": "E-PRA-01", "name": "Langsames Fersenheben beidbeinig", "amount": "3×12", "dur": "5 min", "regions": ["B01", "B02", "B03"], "steps": ["Hüftbreit stehen, mit den Fingerspitzen an der Wand halten.", "In 2 bis 3 Sekunden auf die Zehenballen hochdrücken, kurz halten.", "In 3 Sekunden langsam wieder absenken."], "cue": "Die Knie fallen nicht nach innen, das Gewicht liegt über Groß- und Kleinzehenballen.", "why": "Kräftigt Wade und Achillessehne – Sehnen profitieren von langsamer, kontrollierter Belastung.", "src": "Sehnentraining (HU Berlin, „Berliner Methode“)", "srcKey": "SEHNE", "off": "Wirkung belegt, gehört aber ins Krafttraining (Gesprächsanlass für die Trainerin)"}, {"id": "E-PRA-02", "name": "Einbeiniges Wadenheben halten", "amount": "3×30 s je Bein", "dur": "4 min", "regions": ["B01", "B02", "B03"], "steps": ["Auf einem Bein stehen, Fingerspitzen an der Wand.", "Die Ferse etwa halb anheben und 30 Sekunden halten.", "Bein wechseln, insgesamt 3 Runden."], "cue": "Das Fußgelenk bleibt gerade und kippt nicht nach außen.", "why": "Haltende Spannung stärkt Sehne und Wade, ohne sie zu stoßen.", "src": "Sehnentraining (HU Berlin, „Berliner Methode“)", "srcKey": "SEHNE", "off": "Wirkung belegt, gehört aber ins Krafttraining (Gesprächsanlass für die Trainerin)"}, {"id": "E-PRA-03", "name": "„Kurzer Fuß“ (Fußgewölbe aktivieren)", "amount": "3×10×5 s", "dur": "4 min", "regions": ["B02"], "steps": ["Barfuß im Sitzen oder Stehen. Das Gewicht liegt auf drei Punkten: Ferse, Großzehenballen, Kleinzehenballen.", "Die Zehen bleiben lang und locker. Den Vorfuß Richtung Ferse ziehen, sodass sich das Längsgewölbe hebt.", "5 Sekunden halten, 10-mal, insgesamt 3 Runden."], "cue": "Die Zehen krallen nicht – wenn doch, die Bewegung kleiner machen.", "why": "Aktiviert die kleinen Fußmuskeln, die das Gewölbe beim Abdruck stabilisieren.", "src": "Physiotherapie: Kurzer Fuß nach Janda", "srcKey": "JANDA", "off": "Läuft jetzt täglich als Fuß-Minute (R39)"}, {"id": "E-PRA-04", "name": "Seitstütz", "amount": "3×20–30 s je Seite", "dur": "4 min", "regions": ["B09", "B11", "B12"], "steps": ["Seitlich auf den Unterarm stützen, der Ellbogen liegt unter der Schulter, die Beine gestreckt übereinander.", "Das Becken anheben, bis Kopf, Rumpf, Hüfte und Füße eine gerade Linie bilden.", "20 bis 30 Sekunden halten, Seite wechseln. Leichter: unteres Knie am Boden lassen."], "cue": "Das Becken sinkt nicht ab, der Kopf liegt nicht auf der Schulter.", "why": "Seitliche Rumpfkraft hält das Becken stabil, wenn du auf einem Bein abdrückst.", "src": "Übungsdatenbank der Landessportbünde (VIBSS, Prävention)", "srcKey": "VIBSS", "off": "Gehört ins Krafttraining, nicht an den freien Tag"}, {"id": "E-PRA-05", "name": "Einbeinige Hüftbrücke", "amount": "3×10 je Seite", "dur": "5 min", "regions": ["B06", "B09"], "steps": ["Rückenlage, beide Füße aufgestellt, dann ein Bein lang ausstrecken.", "Mit dem aufgestellten Bein das Becken anheben, bis Schulter, Hüfte und Knie eine Linie bilden. 2 Sekunden halten.", "Langsam ablegen, 10-mal, dann Seite wechseln."], "cue": "Das Becken bleibt waagerecht, kein Hohlkreuz.", "why": "Kräftigt Po und Oberschenkelrückseite für die Hüftstreckung im Sprint.", "src": "Gängige Trainingspraxis – von der Trainerin zu prüfen", "srcKey": "PRAXIS", "off": "Gehört ins Krafttraining, nicht an den freien Tag"}, {"id": "E-PRA-06", "name": "Wandsitz", "amount": "3×30 s", "dur": "3 min", "regions": ["B05", "B07"], "steps": ["Mit dem Rücken an die Wand lehnen, die Füße stehen hüftbreit etwa zwei Fußlängen davor.", "An der Wand nach unten rutschen, bis die Knie etwa im rechten Winkel sind.", "30 Sekunden halten, 1 Minute Pause, 3-mal."], "cue": "Die Knie bleiben über den Füßen. Nur so tief, wie es ohne Schmerz geht.", "why": "Haltende Spannung kräftigt den Oberschenkel und ist schonend für die Patellasehne.", "src": "Isometrisches Training bei Patellasehne (Rio et al. 2015; physiopraxis 2018)", "srcKey": "ISO", "off": "Wirkung belegt, gehört aber ins Krafttraining (Gesprächsanlass für die Trainerin)"}, {"id": "E-PRA-07", "name": "Hüftbrücke mit Fersen auf Stuhl", "amount": "3×8", "dur": "4 min", "regions": ["B06", "B09"], "steps": ["Rückenlage, die Fersen liegen auf einer Stuhlkante, die Knie leicht gebeugt.", "Über die Fersen drücken und das Becken anheben, bis der Körper eine Linie bildet. 2 Sekunden halten.", "Langsam ablegen, 8-mal, 3 Runden."], "cue": "Der Druck geht über die Fersen, der Po ist fest angespannt.", "why": "Kräftigt die Oberschenkelrückseite – die Muskeln, die bei Sprinterinnen am häufigsten Probleme machen.", "src": "Gängige Trainingspraxis – von der Trainerin zu prüfen", "srcKey": "PRAXIS", "off": "Gehört ins Krafttraining, nicht an den freien Tag"}, {"id": "E-KOO-01", "name": "Einbeinstand mit Kopfdrehen oder Augen zu", "amount": "3×30 s je Seite", "dur": "4 min", "regions": ["B02", "B03"], "steps": ["Auf einem Bein stehen, das Knie leicht gebeugt.", "Zuerst den Kopf langsam nach links und rechts drehen. Wenn das sicher klappt: Augen schließen.", "30 Sekunden je Bein, 3 Runden."], "cue": "Hüfte, Knie und Fuß bilden eine Linie, das Knie knickt nicht nach innen.", "why": "Schult das Gleichgewicht im Sprunggelenk und schützt so vor dem Umknicken.", "src": "FIFA 11+ (DFB-Manual)", "srcKey": "FIFA", "off": "Wirkt als Teil des Aufwärmens (FIFA 11+), daher als Hinweis R20 im Training"}, {"id": "E-KOO-02", "name": "Sprint-Armarbeit im Stand vor dem Spiegel", "amount": "3×20 s", "dur": "3 min", "regions": ["B11"], "steps": ["Aufrecht stehen, die Ellbogen etwa im rechten Winkel gebeugt.", "Die Arme gegengleich aus der Schulter vor und zurück führen: vorne bis etwa Kinnhöhe, hinten bis zur Hüfte.", "20 Sekunden in mittlerem Tempo, 3-mal."], "cue": "Schultern tief und locker, die Hände kreuzen nicht vor dem Körper.", "why": "Saubere Armarbeit stabilisiert den Rumpf und den Laufrhythmus.", "src": "Gängige Trainingspraxis – von der Trainerin zu prüfen", "srcKey": "PRAXIS", "off": "Kein Wirkungsnachweis"}, {"id": "E-KOO-03", "name": "Fußgelenkslauf im Gehen", "amount": "4×15 m", "dur": "4 min", "regions": ["B02", "B03", "B01"], "steps": ["Langsam vorwärts: die Ferse vom Boden wegdrücken, der Fußballen bleibt am Boden.", "Abwechselnd links und rechts. Wenn der ganze Fuß aufsetzt, streckt sich das Knie.", "4 Strecken à 15 Meter, ganz ruhig."], "cue": "Oberkörper aufrecht, kein Hüpfen – heute geht es nur um die Technik.", "why": "Schult das Abrollen über den Vorfuß für einen kurzen Bodenkontakt.", "src": "Lauf-ABC (Swiss Athletics, mobilesport.ch)", "srcKey": "LAUFABC", "off": "Kein Wirkungsnachweis"}, {"id": "E-KOO-04", "name": "Schrittmuster im Gehen (Leiter oder Kreidelinien)", "amount": "locker", "dur": "5 min", "regions": ["B02"], "steps": ["Eine Koordinationsleiter auslegen oder Felder mit Kreide aufmalen.", "Im Gehen Muster laufen, zum Beispiel zwei Füße pro Feld oder seitwärts rein und raus.", "Langsam beginnen – sauber kommt vor schnell."], "cue": "Leise Schritte auf den Fußballen.", "why": "Schult die Fußkoordination ganz ohne Belastung.", "src": "Gängige Trainingspraxis – von der Trainerin zu prüfen", "srcKey": "PRAXIS", "off": "Kein Wirkungsnachweis"}, {"id": "E-KOO-05", "name": "Ball prellen oder fangen im Einbeinstand", "amount": "locker", "dur": "5 min", "regions": ["B02", "B11", "B12"], "steps": ["Auf einem Bein stehen.", "Einen Ball prellen oder gegen eine Wand werfen und wieder fangen.", "Nach 30 Sekunden das Bein wechseln."], "cue": "Das Knie des Standbeins bleibt stabil über dem Fuß.", "why": "Gleichgewicht halten, während deine Aufmerksamkeit beim Ball ist – wie im Wettkampf.", "src": "FIFA 11+ (DFB-Manual)", "srcKey": "FIFA", "off": "Kein Wirkungsnachweis"}, {"id": "E-KOO-06", "name": "Rückwärtsgehen auf einer Linie", "amount": "locker", "dur": "3 min", "regions": [], "steps": ["Rückwärts auf einer geraden Linie gehen, Fuß hinter Fuß.", "Langsam gehen, der Blick bleibt nach vorne gerichtet."], "cue": "Den Fuß kontrolliert aufsetzen.", "why": "Schult Gleichgewicht und Fußkontrolle.", "src": "Gängige Trainingspraxis – von der Trainerin zu prüfen", "srcKey": "PRAXIS", "off": "Kein Wirkungsnachweis"}, {"id": "E-TEC-01", "name": "Anlaufrhythmus vorstellen und die letzten Schritte mitzählen", "amount": "3–5 Durchgänge", "dur": "5 min", "regions": [], "steps": ["Augen schließen und den eigenen Anlauf im Kopf ablaufen lassen, vom ersten Schritt bis zum Brett.", "Die letzten sechs Schritte mitzählen. Der Rhythmus wird zum Brett hin schneller, nicht langsamer.", "Jeden Durchgang mit einem gelungenen Sprung enden lassen."], "cue": "Stell dir einen Sprung vor, der richtig gut war.", "why": "Bewegungsvorstellung festigt den Ablauf, ganz ohne Belastung.", "src": "Gängige Trainingspraxis – von der Trainerin zu prüfen", "srcKey": "PRAXIS", "off": "Ersetzt durch Kopf-Tipp E-KOPF-04"}, {"id": "E-TEC-02", "name": "Vorletzten Schritt im Gehen imitieren (lang–kurz, flach)", "amount": "4×10 m", "dur": "5 min", "regions": ["B02", "B03", "B01"], "steps": ["Im Gehen: der vorletzte Schritt ist etwas länger und flach, der letzte etwas kürzer.", "Der Körperschwerpunkt bleibt dabei hoch, du sackst nicht ab.", "4 Strecken à 10 Meter, ohne Sprung."], "cue": "Lang–kurz, mit flachem Fußaufsatz.", "why": "Der vorletzte Schritt bereitet den Absprung vor.", "src": "Weitsprung-Coaching (USTFCCCA, Walker 2011)", "srcKey": "WEIT", "off": "Kein Wirkungsnachweis für Imitation ohne Belastung; ersetzt durch Kopf-Tipps"}, {"id": "E-TEC-03", "name": "Absprung-Imitation im Gehen mit Knie- und Armeinsatz", "amount": "3×6", "dur": "4 min", "regions": ["B05", "B03"], "steps": ["Im Gehen das Absprungbein flach und aktiv aufsetzen.", "Gleichzeitig das Schwungbein-Knie bis Hüfthöhe hochführen und den Gegenarm nach oben.", "Die Position kurz halten, weitergehen, 6-mal, 3 Runden."], "cue": "Aufrecht bleiben, Blick nach vorne – nicht springen.", "why": "Schult die Absprungposition ohne Sprungbelastung.", "src": "Gängige Trainingspraxis – von der Trainerin zu prüfen", "srcKey": "PRAXIS", "off": "Kein Wirkungsnachweis für Imitation ohne Belastung; ersetzt durch Kopf-Tipps"}, {"id": "E-TEC-04", "name": "Startstellung einnehmen und Körpervorlage halten", "amount": "5×10 s", "dur": "3 min", "regions": ["B11", "B12"], "steps": ["Hochstartstellung: die Füße stehen hintereinander, das vordere Knie ist gebeugt.", "Den Körper als gerade Linie nach vorne lehnen, der Gegenarm ist vorne.", "10 Sekunden halten, 5-mal, dabei die Seite wechseln."], "cue": "Eine gerade Linie von der Ferse bis zum Kopf, nicht in der Hüfte abknicken.", "why": "Gibt dir ein Gefühl für die Vorlage in der Beschleunigung.", "src": "Gängige Trainingspraxis – von der Trainerin zu prüfen", "srcKey": "PRAXIS", "off": "Kein Wirkungsnachweis für Imitation ohne Belastung; ersetzt durch Kopf-Tipps"}, {"id": "E-TEC-05", "name": "Stabübergabe trocken mit Kommando", "amount": "locker", "dur": "5 min", "regions": [], "steps": ["Mit einer Partnerin, oder allein mit einem Stab oder einer Papierrolle.", "Auf das Kommando der Übergeberin den Arm nach hinten strecken und die Hand öffnen – genau so, wie ihr es im Verein trainiert.", "Zuerst im Stand, dann im Gehen."], "cue": "Die Läuferin, die den Stab bekommt, schaut nach vorne, nicht zurück.", "why": "Festigt die Wechselroutine ganz ohne Laufbelastung.", "src": "Gängige Trainingspraxis – von der Trainerin zu prüfen", "srcKey": "PRAXIS", "off": "Kein Wirkungsnachweis für Imitation ohne Belastung; ersetzt durch Kopf-Tipps"}, {"id": "E-TEC-06", "name": "Eigene Sprungvideos ansehen und einen Punkt notieren", "amount": "–", "dur": "10 min", "regions": [], "steps": ["Eigene Sprungvideos ansehen.", "Auf genau einen Punkt achten, zum Beispiel den vorletzten Schritt oder den Armeinsatz.", "Diesen Punkt notieren und im nächsten Training mit der Trainerin besprechen."], "cue": "Nur ein Punkt pro Mal.", "why": "Bewusstes Beobachten unterstützt das Techniklernen.", "src": "Gängige Trainingspraxis – von der Trainerin zu prüfen", "srcKey": "PRAXIS", "off": "Kein Wirkungsnachweis für Imitation ohne Belastung; ersetzt durch Kopf-Tipps"}, {"id": "E-REG-01", "name": "Spaziergang", "amount": "–", "dur": "20–30 min", "regions": [], "steps": ["Locker an der frischen Luft gehen."], "cue": "Gesprächstempo, kein Workout.", "why": "Leichte Bewegung fördert die Durchblutung und die Erholung.", "src": "Gängige Trainingspraxis – von der Trainerin zu prüfen", "srcKey": "PRAXIS", "off": "Kein belastbarer Wirkungsnachweis für die Erholung"}, {"id": "E-REG-02", "name": "Ruhige Atemübung mit langem Ausatmen", "amount": "–", "dur": "5 min", "regions": [], "steps": ["Bequem sitzen oder liegen.", "4 Sekunden einatmen, 6 bis 8 Sekunden ausatmen.", "5 Minuten lang."], "cue": "Das Ausatmen ist länger als das Einatmen.", "why": "Bringt den Körper zur Ruhe.", "src": "Gängige Trainingspraxis – von der Trainerin zu prüfen", "srcKey": "PRAXIS", "off": "Kein belastbarer Wirkungsnachweis für die Erholung"}, {"id": "E-REG-03", "name": "Faszienrolle sanft für Oberschenkel und Wade", "amount": "–", "dur": "5–8 min", "regions": ["B06", "B07"], "steps": ["Den Oberschenkel oder die Wade auf die Rolle legen.", "Langsam rollen und das Gewicht über die Arme dosieren.", "Etwa 1 Minute pro Muskel."], "cue": "Angenehmer Druck, kein Schmerz. Nicht über Knochen und Gelenke rollen.", "why": "Kann sich wohltuend anfühlen; die Wirkung auf die Erholung ist wissenschaftlich gering.", "src": "Gängige Trainingspraxis – von der Trainerin zu prüfen", "srcKey": "PRAXIS", "off": "Kein belastbarer Wirkungsnachweis für die Erholung"}, {"id": "E-REG-04", "name": "Sehr lockeres Radfahren oder Schwimmen", "amount": "–", "dur": "15–20 min", "regions": ["B11"], "steps": ["15 bis 20 Minuten ganz locker Rad fahren oder schwimmen."], "cue": "Du kannst dabei problemlos sprechen.", "why": "Bewegung ohne Stoßbelastung hilft bei der Erholung.", "src": "Gängige Trainingspraxis – von der Trainerin zu prüfen", "srcKey": "PRAXIS", "off": "Kein belastbarer Wirkungsnachweis für die Erholung"}, {"id": "E-REG-05", "name": "Beine hochlegen und entspannen", "amount": "–", "dur": "10 min", "regions": [], "steps": ["Auf den Rücken legen, die Beine auf einen Stuhl oder an die Wand legen.", "10 Minuten ruhig atmen."], "cue": "Einfach nichts tun – das ist hier die Übung.", "why": "Entspannung gehört zur Erholung.", "src": "Gängige Trainingspraxis – von der Trainerin zu prüfen", "srcKey": "PRAXIS", "off": "Kein belastbarer Wirkungsnachweis für die Erholung"}, {"id": "E-REG-06", "name": "30 Minuten vor dem Schlafen ohne Bildschirm", "amount": "–", "dur": "30 min", "regions": [], "steps": ["Handy und Bildschirme 30 Minuten vor dem Schlafen weglegen.", "Stattdessen lesen, Musik hören oder den nächsten Tag kurz planen."], "cue": "Das Handy liegt außer Reichweite.", "why": "Guter Schlaf ist das wirksamste Erholungsmittel.", "src": "Gängige Trainingspraxis – von der Trainerin zu prüfen", "srcKey": "PRAXIS"}, {"id": "E-NEB-01", "name": "Hürdensitz-Mobilität im Wechsel", "amount": "2×8 je Seite", "dur": "4 min", "regions": ["B08", "B05"], "steps": ["Hürdensitz: ein Bein gestreckt nach vorne, das andere angewinkelt seitlich nach hinten.", "Aufrecht sitzen, dann die Beine ohne Schwung wechseln.", "8-mal pro Seite, 2 Runden."], "cue": "Nur so weit, wie es im Knie angenehm bleibt.", "why": "Hüftbeweglichkeit für das Nachziehbein über der Hürde.", "src": "Gängige Trainingspraxis – von der Trainerin zu prüfen", "srcKey": "PRAXIS", "off": "Kein Wirkungsnachweis an freien Tagen"}, {"id": "E-NEB-02", "name": "Nachziehbein-Imitation an der Wand, langsam", "amount": "3×8 je Seite", "dur": "4 min", "regions": ["B08"], "steps": ["Mit beiden Händen an der Wand abstützen, der Körper ist leicht vorgelehnt.", "Das Nachziehbein seitlich anheben, Knie und Fuß hoch, und über eine gedachte Hürde nach vorne ziehen.", "Langsam 8-mal, dann Seite wechseln."], "cue": "Die Fußspitze ist angezogen, das Knie zieht nach vorne und oben.", "why": "Übt die Hürdentechnik ohne Sprung.", "src": "Gängige Trainingspraxis – von der Trainerin zu prüfen", "srcKey": "PRAXIS", "off": "Kein Wirkungsnachweis an freien Tagen"}, {"id": "E-NEB-03", "name": "Speer-Abwurfposition halten, Schattenwurf mit Handtuch", "amount": "3×6", "dur": "4 min", "regions": ["B09", "B11", "B12"], "steps": ["Abwurfposition: der Wurfarm ist lang nach hinten gestreckt, ein Handtuch in der Hand, die Gegenschulter zeigt nach vorne.", "Langsam zuerst die Hüfte nach vorne drehen, dann die Brust, zuletzt den Arm über die Schulter führen.", "6-mal langsam, 3 Runden."], "cue": "Der Ellbogen bleibt über Schulterhöhe.", "why": "Die Reihenfolge Bein – Hüfte – Rumpf – Arm schont Schulter und Ellbogen.", "src": "Gängige Trainingspraxis – von der Trainerin zu prüfen", "srcKey": "PRAXIS", "off": "Kein Wirkungsnachweis an freien Tagen"}, {"id": "E-NEB-04", "name": "Kugel-Standstoß als Imitation ohne Gerät", "amount": "3×6", "dur": "3 min", "regions": ["B09", "B11", "B12"], "steps": ["Seitlich zur Stoßrichtung stehen, das Gewicht auf dem hinteren Bein, die Hand am Hals.", "Das hintere Bein dreht ein, die Hüfte geht nach vorne, dann den Arm nach vorne-oben strecken.", "6-mal langsam, 3 Runden."], "cue": "Der Ellbogen bleibt hinter der Hand – die Kugel wird gestoßen, nicht geworfen.", "why": "Übt den Bewegungsablauf ohne Gerät.", "src": "Gängige Trainingspraxis – von der Trainerin zu prüfen", "srcKey": "PRAXIS", "off": "Kein Wirkungsnachweis an freien Tagen"}, {"id": "E-NEB-05", "name": "Hochsprung-Bogen im Gehen mit Absprung-Imitation", "amount": "4× je Seite", "dur": "4 min", "regions": ["B05", "B08"], "steps": ["Einen Bogen am Boden vorstellen oder mit Kreide aufmalen.", "Den Bogen im Gehen ablaufen und dabei nach innen lehnen.", "Am Ende das Schwungknie hochführen, ohne zu springen."], "cue": "In der Kurve nach innen neigen, nicht nach vorne.", "why": "Übt den Kurvenrhythmus ohne Sprungbelastung.", "src": "Gängige Trainingspraxis – von der Trainerin zu prüfen", "srcKey": "PRAXIS", "off": "Kein Wirkungsnachweis an freien Tagen"}, {"id": "E-NEB-06", "name": "Schulter-Außenrotation mit leichtem Theraband", "amount": "2×12 je Seite", "dur": "4 min", "regions": ["B09", "B11", "B12"], "steps": ["Leichtes Theraband, der Ellbogen liegt seitlich am Körper, der Unterarm zeigt nach vorne.", "Den Unterarm langsam nach außen drehen, kurz halten und langsam zurückführen.", "12-mal, dann Seite wechseln."], "cue": "Der Ellbogen bleibt am Körper, die Schulter tief.", "why": "Kräftigt die Schultermuskeln, die beim Werfen bremsen.", "src": "Übungsdatenbank der Landessportbünde (VIBSS, Prävention)", "srcKey": "VIBSS", "off": "Kein Wirkungsnachweis an freien Tagen"}];
+  const FOOT = {"name": "Kurzer Fuß", "amount": "ganz entspannt", "dur": "5 min", "steps": ["Barfuß sitzen oder stehen, zum Beispiel beim Zähneputzen. Das Gewicht liegt auf Ferse, Großzehenballen und Kleinzehenballen.", "Die Zehen bleiben lang und locker. Den Vorfuß sanft Richtung Ferse ziehen, sodass sich das Fußgewölbe etwas hebt.", "Kurz halten, lösen, wiederholen – so oft es sich gut anfühlt, etwa 5 Minuten."], "cue": "Die Zehen krallen nicht. Wenn doch: die Bewegung kleiner machen.", "why": "Kräftigt die kleinen Muskeln, die dein Fußgewölbe tragen – die passen gut zu deinen Einlagen.", "src": "Kurzer Fuß nach Janda; Studien zu Fußmuskeltraining bei flexiblem Senkfuß (u. a. Unver et al. 2020)"};
+  const KOPF = [{"id": "E-KOPF-01", "title": "Deine Startroutine", "topic": null, "hook": "Viele Top-Sprinterinnen machen vor jedem Start genau dasselbe: Spikes zurechtrücken, zweimal locker hüpfen, einmal tief ausatmen. Das ist kein Aberglaube – Studien zeigen, dass so eine feste Mini-Routine wirklich hilft.", "gain": "Dein Kopf muss im entscheidenden Moment nichts mehr entscheiden. Die Routine sagt ihm „jetzt geht’s los“ – den Rest macht dein Körper.", "try": ["Überleg dir drei kleine Schritte für vor dem Start, zum Beispiel Spikes klopfen, Beine ausschütteln, einmal lang ausatmen.", "Probier sie im nächsten Training vor ein paar Starts aus.", "Fühlt sich was komisch an? Einfach tauschen. Deine Routine darf sich verändern."], "src": "Metaanalyse zu Routinen vor der Leistung (Rupprecht et al. 2021)"}, {"id": "E-KOPF-02", "title": "Dein Schlüsselwort", "topic": null, "hook": "Was du dir selbst sagst, wirkt. In vielen Studien waren Sportlerinnen besser, wenn sie ein kurzes Wort im Kopf hatten.", "gain": "Ein einziges Wort ersetzt viele Gedanken. Für Technik eher ein Bild-Wort wie „Weg!“ oder „Hoch!“, für Power eher „Jetzt!“.", "try": ["Such dir ein Wort für den Start und eins für den Absprung – kurz, deins, gern auch albern.", "Sag es im Training vor ein paar Versuchen leise zu dir.", "Ein Wort reicht völlig."], "src": "Metaanalyse zum Selbstgespräch im Sport (Hatzigeorgiadis et al. 2011)"}, {"id": "E-KOPF-03", "title": "Kopfkino: der schnelle Start", "topic": "start", "hook": "Sprinterinnen reagieren schneller, wenn sie beim Start an die Wirkung denken – den Block nach hinten wegdrücken – statt an ihre Beine.", "gain": "Du musst nichts über deine Muskeln wissen. Ein Bild reicht, dein Körper macht den Rest.", "try": ["Augen zu. Du bist im Block, es wird still.", "Knall – du drückst den Block mit Wucht nach hinten weg und schießt flach nach vorne.", "Drei- bis fünfmal durchspielen, jedes Mal ein richtig guter Start. Fertig."], "src": "Äußerer Aufmerksamkeitsfokus beim Sprintstart (Ille et al. 2013; Metaanalyse Chua et al. 2021)"}, {"id": "E-KOPF-04", "title": "Kopfkino: dein Sprung", "topic": "anlauf", "hook": "Dein Gehirn trainiert mit, wenn du dir eine Bewegung nur vorstellst. Wer regelmäßig ein paar Minuten Kopfkino macht, wird nachweislich besser.", "gain": "Training ganz ohne Belastung – perfekt für einen freien Tag.", "try": ["Augen zu, du stehst an deiner Marke.", "Spiel den Anlauf durch: Die letzten Schritte werden schneller, du triffst das Brett und fliegst nach vorne-oben.", "Jeder Durchgang endet mit einem Sprung, der sich richtig gut anfühlt. Drei- bis fünfmal."], "src": "Metaanalyse zum Vorstellungstraining (Simonsmeier et al. 2021)"}, {"id": "E-KOPF-05", "title": "Kopfkino: der perfekte Wechsel", "topic": "wechsel", "hook": "Auch Staffelwechsel lassen sich im Kopf üben. Je öfter du den Ablauf gesehen hast, desto automatischer läuft er.", "gain": "Ihr wechselt sicherer, und du musst im Rennen nicht mehr nachdenken.", "try": ["Stell dir eure Wechselzone vor. Deine Partnerin kommt angeflogen und erreicht die Marke – du läufst los.", "Auf ihr Kommando geht dein Arm nach hinten, Hand auf, Stab drin – und weg.", "Ein paar Mal durchspielen, gern auch aus der anderen Rolle."], "src": "Metaanalyse zum Vorstellungstraining (Simonsmeier et al. 2021)"}, {"id": "E-KOPF-06", "title": "Aufregung? Super!", "topic": null, "hook": "Kribbeln im Bauch und Herzklopfen vor dem Start fühlen sich ähnlich an wie Angst – es ist aber dieselbe Energie wie Vorfreude. In Studien half der Satz „Ich bin aufgeregt!“ mehr als „Ich bin ruhig“.", "gain": "Du musst die Aufregung nicht wegmachen. Sie ist dein Turbo.", "try": ["Beim nächsten Kribbeln sag dir: „Ich bin aufgeregt – mein Körper macht sich bereit.“", "Das war’s schon."], "src": "Brooks 2014 (Studien außerhalb des Sports – Wirkung im Sport noch wenig untersucht)"}, {"id": "E-KOPF-07", "title": "Dein Highlight der Woche", "topic": null, "hook": "Selbstvertrauen wächst vor allem aus eigenen Erfolgsmomenten – auch aus ganz kleinen.", "gain": "Wer sich an das erinnert, was schon geklappt hat, geht mit mehr Zutrauen an den Start.", "try": ["Denk an die letzte Woche: Was lief gut? Ein Start, ein Sprung, ein Moment im Training.", "Schreib es kurz auf oder erzähl es jemandem.", "Wenn du magst, sammel diese Momente und lies sie vor einem Wettkampf noch mal."], "src": "Selbstwirksamkeit durch eigene Erfolgserlebnisse (Bandura; Metaanalyse Moritz et al. 2000)"}];
+  const COMPDAY = [{"title": "Am Abend vorher", "items": ["Tasche packen: Spikes, Startnummer und Nadeln, warme Sachen, Trinken, etwas zu essen.", "Zeitplan ansehen und rückwärts rechnen: Wann fängst du mit dem Aufwärmen an?", "Früh ins Bett. Und wenn du vor Aufregung schlecht schläfst: kein Drama, eine kurze Nacht macht dich nicht langsamer."]}, {"title": "Am Morgen", "items": ["Alles wie immer – nichts Neues essen, nichts Neues anziehen."]}, {"title": "Vor dem Start", "items": ["Aufwärmen wie im Training.", "Dann deine Routine und dein Schlüsselwort – falls du welche hast."]}, {"title": "Zwischen den Disziplinen", "items": ["Warm anziehen.", "Kopf aus: Musik, quatschen, chillen.", "Vor dem nächsten Einsatz kurz wieder aufwärmen, mit ein paar Steigerungen."]}, {"title": "Danach", "items": ["Eine Frage reicht: Was lief gut, was nehme ich mit? Egal, wie es ausging."]}];
 
   // Regeln: Typ W Warnung, T Trainingstag, F freier Tag, L Lob. prio: 1 = höchste innerhalb des Typs.
   const RULES = {
@@ -388,14 +380,20 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--paper);border-t
     R14: ['T', 6, 'Besprecht, wie ihr die Wechsel bei voller Geschwindigkeit übt und eure Ablaufmarke prüft – da steckt für euer Team noch Zeit drin.'],
     R15: ['T', 7, 'Du kannst im Aufwärmen Übungen zur Körpervorlage einbauen. Besprecht, wie ihr Starts mit vollen Pausen ins Training holt.'],
     R16: ['T', 8, 'Besprecht, wann ihr wieder kurze, schnelle Sprints mit langer Pause macht – die halten deine Schnelligkeit frisch.'],
-    R20: ['T', 9, 'Schlag vor, im Aufwärmen 5–10 Minuten Fuß-, Waden- und Hüftübungen einzubauen – kleiner Aufwand, viel Schutz für deine Beine.'],
+    R20: ['T', 9, 'Schlag vor, im Aufwärmen ein paar Minuten Gleichgewicht einzubauen, zum Beispiel Einbeinstand mit Augen zu – kleiner Aufwand, guter Schutz vor dem Umknicken.'],
     R34: ['T', 10, 'Dein Mehrkampf kommt bald! Besprecht, wie ihr kurz die Wurftechnik auffrischt – wenige Würfe, Fokus Technik.'],
     R35: ['T', 11, 'Besprecht, wie ihr vor dem Mehrkampf ein paar Hürden für den Rhythmus einbaut.'],
     R22: ['F', 1, 'Heute ist Erholungstag. Lass alles weg, was wehtut, und sprich mit deinen Eltern über die Beschwerden.'],
-    R25: ['F', 2, 'Bald ist Wettkampf! Heute höchstens 10 Minuten lockere Mobilität – du sammelst Kraft für den großen Tag.'],
-    R23: ['F', 3, 'Gestern war hart – heute ist Erholung dein Training, z. B. {ex}.'],
-    R24: ['F', 4, 'Wenn du magst: {ex}, ganz locker und ohne Sprünge.'],
-    R21: ['F', 5, 'Heute ist frei. Wenn du Lust hast: {ex}, höchstens 20 Minuten. Nur ausruhen zählt genauso als erledigt.'],
+    R25: ['F', 2, 'Bald ist Wettkampf! Heute sammelst du Kraft – Füße hoch, und wenn du magst, wirf einen Blick auf deine Wettkampftag-Karte.'],
+    R23: ['F', 3, 'Gestern war hart – heute lädt dein Körper auf. Mehr braucht es nicht, am meisten bringt eine lange Nacht:'],
+    R24: ['F', 4, 'Kleine Idee für heute: {topic} einmal im Kopf durchspielen – ganz ohne Belastung, ein paar Minuten reichen.'],
+    R21: ['F', 5, 'Heute ist frei – genieß es! Falls du Lust hast, hier ein kleiner Kopf-Tipp für zwischendurch:'],
+    R41: ['A', 1, 'Gestern ist kein Training eingetragen.'],
+    R42: ['A', 2, 'Kein Problem, eine Einheit macht nichts aus. Wenn du Lust hast: etwa 15 Minuten für deine Sehnen und dein Gleichgewicht, ganz ohne Sprünge.'],
+    R43: ['A', 3, 'Dann ist Pause genau richtig. Erhol dich gut!'],
+    R44: ['A', 3, 'Dann ist Pause genau richtig. Trag deine Schmerzen im Check-in ein und erzähl deinen Eltern davon.'],
+    R39: ['D', 1, 'Deine Fuß-Minute: 5 Minuten „Kurzer Fuß“, barfuß – zum Beispiel beim Zähneputzen. Ganz nebenbei, ohne Zählen.'],
+    R40: ['C', 1, 'Nimm dir raus, was dir hilft – nichts davon ist Pflicht. Wenn’s losgeht, darf dein Kopf leer sein: Du hast trainiert, dein Körper weiß, was zu tun ist.'],
     R30: ['L', 1, 'Danke, dass du deine Beschwerden ehrlich eingetragen und das Training angepasst hast – genau das machen kluge Athletinnen.'],
     R26: ['L', 2, 'Neue Saisonbestleistung über {disc}: {value}! Darin steckt deine Arbeit an {cat}.'],
     R37: ['L', 2, 'Neue Bestleistung im {mk}: {value} Punkte! Am meisten zugelegt hast du in {disc}.'],
@@ -604,28 +602,87 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--paper);border-t
   }
 
   // ---------- Freier Tag ----------
-  function pickExercise(c, groups, seed) {
-    const p7 = painRegions(c, add(c.today, -6), c.today); const hurt = Object.keys(p7);
-    const pool = EX.filter(e => groups.some(g => e.id.startsWith(g)) && !e.regions.some(r => hurt.includes(r)));
-    if (!pool.length) return Object.assign({}, EX.find(e => e.id === 'E-REG-02'), { alts: [] });
-    const i = (dn(c.today) + (seed || 0)) % pool.length;
-    // bis zu 4 Alternativen aus derselben Gruppe, rotierend ab dem Hauptvorschlag
-    const alts = [], step = Math.max(1, Math.floor(pool.length / 5)); for (let k = 1; k < pool.length && alts.length < 4; k++) { const e = pool[(i + k * step) % pool.length]; if (e !== pool[i] && !alts.includes(e)) alts.push(e); }
-    return Object.assign({}, pool[i], { alts });
+  // Mini-Programm: je Slot eine Übung aus den angegebenen Gruppen/IDs, schmerzende Regionen ausgeschlossen
+  const minutes = d => { const m = String(d).match(/(\d+)/); return m ? +m[1] : 0; };
+  function program(c, slots, seed) {
+    const hurt = Object.keys(painRegions(c, add(c.today, -6), c.today));
+    const ok = e => !e.off && !e.regions.some(r => hurt.includes(r));
+    const items = [];
+    slots.forEach((slot, si) => {
+      const pool = EX.filter(e => slot.some(g => e.id.startsWith(g)) && ok(e) && !items.includes(e));
+      if (pool.length) items.push(pool[(dn(c.today) + (seed || 0) + si * 3) % pool.length]);
+    });
+    const groups = [...new Set(slots.flat().map(g => g.slice(0, 5)))];
+    const rest = EX.filter(e => groups.some(g => e.id.startsWith(g)) && ok(e) && !items.includes(e));
+    const alts = []; for (let k = 0; k < rest.length && alts.length < 4; k++) alts.push(rest[(dn(c.today) + k * Math.max(1, Math.floor(rest.length / 4))) % rest.length]);
+    return { prog: items, alts: [...new Set(alts)], min: items.reduce((s, e) => s + minutes(e.dur), 0) };
   }
-  function freeHints(c, ph, act, trainingFired7) {
+  const TEC_KOPF = { R12: 'anlauf', R13: 'anlauf', R14: 'wechsel', R15: 'start' };
+  const TEC_TOPIC = { R12: 'deinen Absprung', R13: 'deinen Anlauf', R14: 'eure Wechsel', R15: 'deinen Start' };
+  // Kopf-Tipp auswählen. Bewertungen: more = öfter, later = 14 Tage Pause, no = nie wieder.
+  const KOPF_LATER = 14;
+  function kopfPool(c) {
+    const R = (c.state.settings && c.state.settings.kopf) || {}, T = c.today;
+    return KOPF.filter(k => { const r = R[k.id]; return !r || r.r === 'more' || r.d === T || (r.r === 'later' && dn(T) - dn(r.d) >= KOPF_LATER); });
+  }
+  function kopfPick(c, topic) {
+    const pool = kopfPool(c);
+    if (topic) return pool.find(k => k.topic === topic) || null;
+    const R = (c.state.settings && c.state.settings.kopf) || {};
+    const w = pool.flatMap(k => (R[k.id] && R[k.id].r === 'more') ? [k, k] : [k]);
+    // Rotation über die freien Tage hinweg (nicht nach Datum modulo – das träfe immer dieselben Wochentage)
+    const free = [0, 1, 2, 3, 4, 5, 6].filter(d => !c.plan[d]), pos = Math.max(0, free.indexOf(dow(c.today)));
+    const idx = Math.floor(dn(c.today) / 7) * Math.max(1, free.length) + pos;
+    return w.length ? w[idx % w.length] : null;
+  }
+  function freeHints(c, ph, act, fired7) {
     const T = c.today, out = [];
     const painW = act.some(id => ['R01', 'R02', 'R03', 'R04', 'R33'].includes(id));
     const loadW = act.some(id => ['R05', 'R06', 'R07', 'R08', 'R09', 'R10', 'R11'].includes(id));
     if (painW) return [{ id: 'R22', vars: {} }];
-    if (ph === 'P5' && c.real.some(cp => cp.date > T && dn(cp.date) - dn(T) <= 2)) { const e = pickExercise(c, ['E-MOB']); out.push({ id: 'R25', vars: {}, ex: e }); }
+    if (ph === 'P5' && c.real.some(cp => cp.date > T && dn(cp.date) - dn(T) <= 2)) out.push({ id: 'R25', vars: {} });
     const y = add(T, -1), yt = (c.state.trainings || {})[y];
-    if ((yt && (yt.rpe || 0) >= 8) || c.real.some(cp => c.days(cp).includes(y)) || loadW) { const e = pickExercise(c, ['E-REG']); out.push({ id: 'R23', vars: { ex: e.name }, ex: e }); }
+    if ((yt && (yt.rpe || 0) >= 8) || c.real.some(cp => c.days(cp).includes(y)) || loadW) out.push(Object.assign({ id: 'R23', vars: {} }, program(c, [['E-REG']], 0)));
     if (loadW) return out;
-    if (['P2', 'P3', 'P4'].includes(ph) && trainingFired7 && !act.length) { const e = pickExercise(c, ['E-TEC']); out.push({ id: 'R24', vars: { ex: e.name }, ex: e }); }
-    const groups = ['E-MOB', 'E-PRA', 'E-KOO']; if (c.real.some(cp => MK[cp.type] && cp.date > T && dn(cp.date) - dn(T) <= 21)) groups.push('E-NEB');
-    const e = pickExercise(c, groups); out.push({ id: 'R21', vars: { ex: e.name }, ex: e });
+    const tec = (fired7 || []).find(id => TEC_KOPF[id]);
+    const tt = tec && ['P2', 'P3', 'P4'].includes(ph) && !act.length && kopfPick(c, TEC_KOPF[tec]);
+    if (tt) out.push({ id: 'R24', vars: { topic: TEC_TOPIC[tec] }, tip: tt });
+    const k = kopfPick(c);
+    out.push({ id: 'R21', vars: {}, tip: k });
     return out;
+  }
+  // Wettkampftag-Karte: wichtiger Wettkampf in ≤ 7 Tagen oder irgendein Wettkampf heute/morgen
+  function compDay(c) {
+    const T = c.today;
+    const cp = c.real.filter(x => (x.date >= T && (dn(x.date) - dn(T) <= 1 || (x.important && dn(x.date) - dn(T) <= 7))) || c.days(x).includes(T))
+      .sort((a, b) => a.date < b.date ? -1 : 1)[0];
+    if (!cp) return null;
+    const R = (c.state.settings && c.state.settings.kopf) || {};
+    const fav = KOPF.filter(k => R[k.id] && R[k.id].r === 'more');
+    return { id: 'R40', vars: {}, comp: cp.id || cp.date, sections: COMPDAY, favs: fav };
+  }
+  // Ausgefallenes Training: Frage am Tag danach, bei Ausfall ohne Krankheit/Schmerz ein optionales Programm für zu Hause
+  const HOME = ['E-PRA-01', 'E-PRA-02', 'E-PRA-06', 'E-KOO-01'];
+  function missedCard(c, act) {
+    const T = c.today, y = add(T, -1), M = c.state.missed || {}, m = M[y];
+    if (!c.plan[dow(y)] || (c.state.trainings || {})[y]) return null;
+    if (c.real.some(cp => c.days(cp).includes(y))) return null;
+    if (!m) {
+      const first = [...c.ci, ...c.tr].map(e => e[0]).sort()[0];
+      return first && first <= y ? { id: 'R41', vars: {}, date: y } : null;
+    }
+    if (m.r === 'schmerz') return { id: 'R44', vars: {}, date: y, reason: m.r };
+    if (m.r !== 'termin') return { id: 'R43', vars: {}, date: y, reason: m.r };
+    const block = act.some(id => ['R01', 'R02', 'R03', 'R04', 'R33', 'R05', 'R06', 'R07', 'R08', 'R09', 'R10', 'R11'].includes(id))
+      || c.real.some(cp => cp.date >= T && dn(cp.date) - dn(T) <= 2);
+    if (block) return null;
+    const hurt = Object.keys(painRegions(c, add(T, -6), T));
+    const prog = HOME.map(id => EX.find(e => e.id === id)).filter(e => !e.regions.some(r => hurt.includes(r)));
+    return prog.length ? { id: 'R42', vars: {}, date: y, reason: m.r, prog, done: !!m.home, min: prog.reduce((a, e) => a + minutes(e.dur), 0) } : null;
+  }
+  function footMinute(c) {
+    const hurt = Object.keys(painRegions(c, add(c.today, -6), c.today));
+    return hurt.includes('B01') || hurt.includes('B02') ? null : Object.assign({ id: 'R39', vars: {} }, { ex: FOOT });
   }
 
   // ---------- Lob ----------
@@ -681,7 +738,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--paper);border-t
     if (c.dataDays >= 14 && wk(1) && wk(2)) L('R29');
     // R28
     if (c.dataDays >= 28) { let plan = 0, done = 0;
-      for (let k = 1; k <= 28; k++) { const d = add(T, -k); if (c.plan[dow(d)]) { plan++; if ((c.state.trainings || {})[d]) done++; } }
+      for (let k = 1; k <= 28; k++) { const d = add(T, -k); if (c.plan[dow(d)]) { plan++; if ((c.state.trainings || {})[d] || (c.state.missed || {})[d]) done++; } }
       if (plan && done / plan >= 0.9) L('R28'); }
     return out;
   }
@@ -717,9 +774,9 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--paper);border-t
     else if (active.some(i => ['R05', 'R06', 'R07', 'R08', 'R09', 'R10', 'R11'].includes(i))) th = th.filter(h => ['R17', 'R18', 'R19', 'R20', 'R36'].includes(h.id));
     th.sort(byPrio);
     // R24 braucht: R12/R13/R14 in den letzten 7 Tagen ausgelöst
-    let fired7 = false;
-    if (!(opts && opts.noRecursion)) for (let k = 0; k <= 6 && !fired7; k++) {
-      const sub = ctx(state, add(today, -k)); fired7 = trainingHints(sub, phase(state, add(today, -k))).some(h => ['R12', 'R13', 'R14', 'R15'].includes(h.id)); }
+    const fired7 = [];
+    if (!(opts && opts.noRecursion)) for (let k = 0; k <= 6; k++) {
+      const sub = ctx(state, add(today, -k)); for (const h of trainingHints(sub, phase(state, add(today, -k)))) if (['R12', 'R13', 'R14', 'R15'].includes(h.id) && !fired7.includes(h.id)) fired7.push(h.id); }
     const fh = c.isFree(today) ? freeHints(c, ph, active, fired7).sort(byPrio) : [];
     const lob = lobPick(c, lobCandidates(c, ph), active, opts && opts.lobLog);
     const pack = x => x && Object.assign({}, x, { type: RULES[x.id][0], prio: RULES[x.id][1], text: text(x.id, x.vars) });
@@ -727,11 +784,12 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--paper);border-t
       version: VERSION, today, phase: ph, phaseName: PHASES[ph], nextBahn: c.nextBahn, isFree: c.isFree(today),
       warnings: ws.slice(0, 2).map(pack), allWarnings: ws.map(pack),
       training: th[0] ? pack(th[0]) : null, allTraining: th.map(pack),
-      free: fh[0] ? pack(fh[0]) : null, lob: pack(lob)
+      free: fh[0] ? pack(fh[0]) : null, lob: pack(lob),
+      foot: pack(footMinute(c)), compDay: pack(compDay(c)), missed: pack(missedCard(c, active))
     };
   }
 
-  const API = { VERSION, CATS, REGIONS, DISCS, MK, EX, RULES, PHASES, evaluate, phase, season, ageClass, fmtVal, dn, ds, add, dow, catName, regName, disc };
+  const API = { VERSION, CATS, REGIONS, DISCS, MK, EX, KOPF, FOOT, COMPDAY, RULES, PHASES, evaluate, phase, season, ageClass, fmtVal, dn, ds, add, dow, catName, regName, disc };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.Engine = API;
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -751,11 +809,11 @@ const DEFAULT_PLAN = { 1: 'bahn', 3: 'bahn', 5: 'bahn', 6: 'kraft' };
 
 // ---------------- Zustand & Speichern ----------------
 const LS = 'mein-training-v1';
-let S = { settings: { plan: DEFAULT_PLAN, birthYear: null, seeded: false, schema: 1 }, checkins: {}, trainings: {}, comps: [], fired: {} };
+let S = { settings: { plan: DEFAULT_PLAN, birthYear: null, seeded: false, schema: 1 }, checkins: {}, trainings: {}, comps: [], fired: {}, missed: {} };
 let db = null, uid = null;
 const queue = {};
 const DATA_EPOCH = 2; // erhöhen = alle lokal zwischengespeicherten Daten verwerfen
-const fresh = () => ({ settings: { plan: DEFAULT_PLAN, birthYear: null, seeded: false, schema: 1 }, checkins: {}, trainings: {}, comps: [], fired: {} });
+const fresh = () => ({ settings: { plan: DEFAULT_PLAN, birthYear: null, seeded: false, schema: 1 }, checkins: {}, trainings: {}, comps: [], fired: {}, missed: {} });
 function loadLocal() { try { const j = JSON.parse(localStorage.getItem(LS) || 'null'); if (j && j.settings && j.epoch === DATA_EPOCH) S = Object.assign(S, j); else localStorage.removeItem(LS); } catch (e) {} }
 function saveLocal() { try { localStorage.setItem(LS, JSON.stringify(Object.assign({ epoch: DATA_EPOCH }, S))); } catch (e) {} }
 const monthOf = d => 'm-' + d.slice(0, 7);
@@ -763,7 +821,7 @@ function docBody(key) {
   if (key === 'settings') return { settings: S.settings };
   if (key === 'comps') return { list: S.comps };
   const m = key.slice(2), pick = o => Object.fromEntries(Object.entries(o || {}).filter(([d]) => d.slice(0, 7) === m));
-  return { checkins: pick(S.checkins), trainings: pick(S.trainings), fired: pick(S.fired) };
+  return { checkins: pick(S.checkins), trainings: pick(S.trainings), fired: pick(S.fired), missed: pick(S.missed) };
 }
 function setSync(t) { $('sync').textContent = t; }
 function persist(key) {
@@ -783,14 +841,14 @@ async function connect() {
     const snap = await db.collection('data/users/' + uid).get();
     clearTimeout(t);
     if (snap.empty) {
-      const keys = new Set(['settings', 'comps', ...Object.keys(S.checkins), ...Object.keys(S.trainings)].map(k => k.length === 10 ? monthOf(k) : k));
+      const keys = new Set(['settings', 'comps', ...Object.keys(S.checkins), ...Object.keys(S.trainings), ...Object.keys(S.missed || {})].map(k => k.length === 10 ? monthOf(k) : k));
       if (Object.keys(S.checkins).length || Object.keys(S.trainings).length || S.comps.length) keys.forEach(persist);
     } else {
-      const n = { settings: S.settings, checkins: {}, trainings: {}, comps: [], fired: {} };
+      const n = { settings: S.settings, checkins: {}, trainings: {}, comps: [], fired: {}, missed: {} };
       for (const d of snap.docs) { const b = d.data() || {};
         if (d.id === 'settings') n.settings = Object.assign({}, S.settings, b.settings || {});
         else if (d.id === 'comps') n.comps = b.list || [];
-        else if (d.id.startsWith('m-')) { Object.assign(n.checkins, b.checkins); Object.assign(n.trainings, b.trainings); Object.assign(n.fired, b.fired); } }
+        else if (d.id.startsWith('m-')) { Object.assign(n.checkins, b.checkins); Object.assign(n.trainings, b.trainings); Object.assign(n.fired, b.fired); Object.assign(n.missed, b.missed); } }
       S = n; saveLocal();
     }
     setSync(''); storeInfo(true); renderAll();
@@ -858,6 +916,33 @@ function renderWeek(T) {
     return `<button class="day${d === T ? ' today' : ''}${fut ? ' future' : ''}${kind ? '' : ' off'}" data-day="${d}" ${fut ? 'disabled' : ''} aria-label="${esc(lab)}"><span class="wd">${WD[E.dow(d)].slice(0, 2)}</span><span class="n">${+d.slice(8)}</span><span class="st">${st}</span></button>`; }).join('');
 }
 $('weekStrip').onclick = e => { const b = e.target.closest('[data-day]'); if (!b || b.disabled) return; $('trDate').value = b.dataset.day; go('training'); };
+const MISS_R = { termin: 'Verein, Wetter oder Termin', krank: 'krank', muede: 'müde', schmerz: 'Schmerzen' };
+const KOPF_R = { more: 'Davon mehr', later: 'Später nochmal', no: 'Nicht so meins' };
+const KOPF_S = { more: 'Mehr', later: 'Später', no: 'Nicht meins' };
+const KOPF_OK = { more: 'Gemerkt – kommt öfter und steht auf deiner Wettkampftag-Karte.', later: 'Alles klar, in zwei Wochen wieder.', no: 'Okay, der kommt nicht wieder.' };
+function kopfHtml(k) {
+  const cur = ((S.settings.kopf || {})[k.id] || {}).r;
+  return `<div class="kopf"><p class="kq">Wusstest du schon?</p><h4>${esc(k.title)}</h4><p>${esc(k.hook)}</p>
+    <p><b>Das könnte dir was bringen:</b> ${esc(k.gain)}</p>
+    <details class="exd"><summary><span class="exn"><b>Probier mal</b></span><span class="sg">So geht's</span></summary><ol>${k.try.map(t => `<li>${esc(t)}</li>`).join('')}</ol><p class="small">Quelle: ${esc(k.src)}</p></details>
+    <p class="small kein">Kein Muss: Nimm dir raus, was sich gut anfühlt. Im Wettkampf darf dein Kopf leer sein.</p>
+    <div class="rate" role="group" aria-label="Wie findest du den Tipp?">${Object.entries(KOPF_R).map(([v, l]) => `<button class="pill${cur === v ? ' on' : ''}" data-kopf="${k.id}" data-r="${v}" aria-pressed="${cur === v}">${l}</button>`).join('')}</div>
+    ${cur ? `<p class="small" role="status">${KOPF_OK[cur]}</p>` : ''}</div>`;
+}
+function compDayHtml(cd) {
+  return `<details class="exd cdd"><summary><span class="exn"><b>So kann dein Tag aussehen</b><span class="small">Vorabend bis danach</span></span><span class="sg">Ansehen</span></summary><div class="cday">${cd.sections.map(sec => `<div><h4>${esc(sec.title)}</h4><ul>${sec.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul></div>`).join('')}</div></details>` +
+    (cd.favs.length ? `<p class="small fav"><b>Deine Lieblings-Tipps:</b> ${cd.favs.map(k => esc(k.title)).join(' · ')}</p>` : '');
+}
+function rateKopf(id, v) {
+  const cur = (S.settings.kopf || {})[id];
+  const k = Object.assign({}, S.settings.kopf);
+  if (cur && cur.r === v) delete k[id]; else k[id] = { r: v, d: todayStr() };
+  S.settings.kopf = k; persist('settings');
+}
+const exItem = (e, n) => `<details class="exd"><summary>${n ? `<span class="num">${n}</span>` : ''}<span class="exn"><b>${esc(e.name)}</b><span class="small">${esc(e.amount)} · ${esc(e.dur)}</span></span><span class="sg">So geht's</span></summary>
+      <ol>${(e.steps || []).map(st => `<li>${esc(st)}</li>`).join('')}</ol>
+      <p><b>Achte auf:</b> ${esc(e.cue || '')}</p><p><b>Wofür:</b> ${esc(e.why || '')}</p>
+      <p class="small">Tut etwas weh: Übung beenden und mit deinen Eltern sprechen. · Quelle: ${esc(e.src || '')}</p></details>`;
 function renderToday() {
   const T = todayStr(), r = evaluateToday(), plan = S.settings.plan || DEFAULT_PLAN, kind = plan[E.dow(T)];
   $('hdrDay').textContent = fmtDate(T);
@@ -880,9 +965,20 @@ function renderToday() {
   let h = '';
   for (const w of open.slice(0, 2)) h += card('warn', 'Achte auf dich', w.text,
     `<button class="x" data-dismiss="${w.id}" aria-label="Ausblenden – erscheint in ${DISMISS_DAYS} Tagen wieder, falls es noch zutrifft">✕</button><div class="ackrow"><button class="pill ack" data-ack="${w.id}" data-sig="${esc(w.sig)}">Habe ich besprochen</button>${PAIN.includes(w.id) ? '<button class="pill ack" data-painfree="1">Keine Schmerzen mehr</button>' : ''}</div>`);
+  if (r.missed) { const m = r.missed, dl = WD[E.dow(m.date)];
+    if (m.id === 'R41') h += card('', 'Training am ' + dl, m.text, `<div class="ackrow"><button class="pill" data-mtr="${m.date}">Training eintragen</button></div>
+      <p class="small" style="margin-top:10px">Ist ausgefallen, weil …</p><div class="rate">${Object.entries(MISS_R).map(([v, l]) => `<button class="pill" data-miss="${m.date}" data-r="${v}">${esc(l)}</button>`).join('')}</div>`);
+    else if (m.id === 'R42') h += card('', 'Training am ' + dl + ' ausgefallen', m.text, `<div class="prog">${m.prog.map((e, j) => exItem(e, j + 1)).join('')}</div>
+      <div class="ackrow">${m.done ? '<p class="small">Eingetragen.</p>' : `<button class="pill" data-mhome="${m.date}">Erledigt</button>`}<button class="pill" data-miss="${m.date}" data-r="undo">Doch nicht ausgefallen</button></div>`);
+    else h += card('', 'Training am ' + dl + ' ausgefallen', m.text, `<div class="ackrow">${m.id === 'R44' ? '<button class="pill" data-go="checkin">Zum Check-in</button>' : ''}<button class="pill" data-miss="${m.date}" data-r="undo">Doch nicht ausgefallen</button></div>`); }
+  if (r.compDay) h += card('comp', 'Dein Wettkampftag', r.compDay.text, compDayHtml(r.compDay));
   if (r.training) h += card('', r.nextBahn === T ? 'Für heute' : 'Für ' + WD[E.dow(r.nextBahn)], r.training.text);
-  if (r.free) { const ex = r.free.ex, line = e => `<b>${esc(e.name)}</b><span class="small">${esc(e.amount)} · ${esc(e.dur)}</span>`;
-    h += card('', 'Dein freier Tag', r.free.text, ex ? `<div class="ex">${line(ex)}</div>${ex.alts && ex.alts.length ? `<details class="more-ex"><summary>Weitere Ideen (${ex.alts.length})</summary>${ex.alts.map(a => `<div class="ex">${line(a)}</div>`).join('')}</details>` : ''}` : ''); }
+  if (r.free && !(r.missed && r.missed.id === 'R42')) {
+    const prog = r.free.prog || [];
+    h += card('', 'Dein freier Tag', r.free.text, (prog.length ? `<div class="prog">${prog.map((e, j) => exItem(e, prog.length > 1 ? j + 1 : 0)).join('')}</div>` : '') + (r.free.tip ? kopfHtml(r.free.tip) : '')); }
+  if (r.foot) h += card('foot', 'Fuß-Minute', r.foot.text, `<details class="exd"><summary><span class="exn"><b>${esc(r.foot.ex.name)}</b><span class="small">${esc(r.foot.ex.dur)} · ${esc(r.foot.ex.amount)}</span></span><span class="sg">So geht's</span></summary>
+      <ol>${r.foot.ex.steps.map(st => `<li>${esc(st)}</li>`).join('')}</ol><p><b>Achte auf:</b> ${esc(r.foot.ex.cue)}</p><p><b>Wofür:</b> ${esc(r.foot.ex.why)}</p>
+      <p class="small">Tut etwas weh: aufhören und mit deinen Eltern sprechen. · Quelle: ${esc(r.foot.ex.src)}</p></details>`);
   if (r.lobShown && !(S.settings.lobHidden === T)) h += card('lob', 'Gut gemacht', r.lobShown.text, '<button class="x" data-hidelob="1" aria-label="Ausblenden">✕</button>');
   for (const w of closed) h += `<details class="note done"><summary><span class="eb">Achte auf dich · ${w.resolved ? 'Schmerzen abgeklungen' : 'besprochen'}</span></summary><p>${esc(w.text)}</p></details>`;
   if (!h && !r.allWarnings.some(isHidden)) h = card('', 'Alles gut', kind === 'bahn' ? 'Viel Spaß beim Training heute! Trag hinterher ein, wie es lief.' : 'Gerade gibt es keinen besonderen Hinweis. Weiter so!');
@@ -892,6 +988,16 @@ function renderToday() {
 $('cards').addEventListener('click', e => {
   const dm = e.target.closest('[data-dismiss]');
   if (dm) { S.settings.dismissed = Object.assign({}, S.settings.dismissed, { [dm.dataset.dismiss]: todayStr() }); persist('settings'); renderToday(); return; }
+  const mt = e.target.closest('[data-mtr]');
+  if (mt) { $('trDate').value = mt.dataset.mtr; go('training'); return; }
+  const mi = e.target.closest('[data-miss]');
+  if (mi) { const d = mi.dataset.miss; S.missed = Object.assign({}, S.missed);
+    if (mi.dataset.r === 'undo') delete S.missed[d]; else S.missed[d] = { r: mi.dataset.r };
+    persist(monthOf(d)); if (mi.dataset.r === 'schmerz') { go('checkin'); return; } renderToday(); return; }
+  const mh = e.target.closest('[data-mhome]');
+  if (mh) { const d = mh.dataset.mhome; S.missed = Object.assign({}, S.missed, { [d]: Object.assign({}, S.missed[d], { home: todayStr() }) }); persist(monthOf(d)); renderToday(); return; }
+  const kb = e.target.closest('[data-kopf]');
+  if (kb) { rateKopf(kb.dataset.kopf, kb.dataset.r); renderToday(); return; }
   if (e.target.closest('[data-hidelob]')) { S.settings.lobHidden = todayStr(); persist('settings'); renderToday(); return; }
   if (e.target.closest('[data-painfree]')) { const T = todayStr();
     S.checkins[T] = S.checkins[T] ? Object.assign({}, S.checkins[T], { painFree: true }) : { sleep: null, energy: null, pain: false, regions: [], partial: true };
@@ -1038,13 +1144,13 @@ $('v-comps').addEventListener('click', e => {
 const RULE_LABEL = { W: 'Achte auf dich', T: 'Nächste Einheit', F: 'Freier Tag', L: 'Lob' };
 function renderLog() {
   const T = todayStr(); let h = '';
-  for (let k = 0; k < 21; k++) { const d = E.add(T, -k), c = S.checkins[d], t = S.trainings[d], f = S.fired[d];
-    if (!c && !t) continue;
+  for (let k = 0; k < 21; k++) { const d = E.add(T, -k), c = S.checkins[d], t = S.trainings[d], f = S.fired[d], ms = (S.missed || {})[d];
+    if (!c && !t && !ms) continue;
     const cats = t ? Object.entries(t.cats).map(([id, v]) => `${esc(E.catName(id))}${v === 'up' ? ' 👍' : v === 'down' ? ' 👎' : ''}${t.int && t.int[id] ? ' (' + esc(t.int[id]) + ')' : ''}`).join(' · ') : '';
     const notes = t && t.notes ? Object.entries(t.notes).map(([id, n]) => `<div class="muted">${esc(E.catName(id))}: „${esc(n)}“</div>`).join('') : '';
     h += `<div class="it"><div class="h"><b>${esc(fmtShort(d))}</b><span class="d">${t ? `Anstrengung ${esc(t.rpe)} · ${esc(t.min || '–')} min` : ''}</span></div>
       ${c ? `<div class="muted">${c.energy != null ? `Schlaf ${esc(String(c.sleep).replace('.', ','))} h · Energie ${esc(c.energy)}/5` : 'Kurzmeldung'}${c.pain ? ' · Schmerz: ' + esc((c.regions || []).map(E.regName).join(', ')) : ''}${c.painFree || c.partial ? ' · schmerzfrei gemeldet' : ''}</div>` : ''}
-      ${cats ? `<div>${cats}</div>` : ''}${notes}${t && t.note ? `<div class="muted">„${esc(t.note)}“</div>` : ''}
+      ${ms ? `<div class="muted">Training ausgefallen (${esc(MISS_R[ms.r])})${ms.home ? ' · Zuhause-Programm gemacht' : ''}</div>` : ''}${cats ? `<div>${cats}</div>` : ''}${notes}${t && t.note ? `<div class="muted">„${esc(t.note)}“</div>` : ''}
       <div class="acts">${t ? `<button data-tr="${d}">Bearbeiten</button>` : ''}</div></div>`; }
   $('logList').innerHTML = h || '<div class="empty">Hier erscheinen deine Einträge der letzten drei Wochen.</div>';
 }
@@ -1052,7 +1158,14 @@ $('logList').onclick = e => { const b = e.target.closest('[data-tr]'); if (b) { 
 
 // ---------------- Mehr ----------------
 const SEED = [];
+function renderKopfList() {
+  const R = S.settings.kopf || {};
+  $('kopfList').innerHTML = E.KOPF.map(k => { const cur = (R[k.id] || {}).r;
+    return `<div class="krow"><span>${esc(k.title)}</span><span class="rate">${Object.entries(KOPF_S).map(([v, l]) => `<button class="pill${cur === v ? ' on' : ''}" data-kopf="${k.id}" data-r="${v}" aria-pressed="${cur === v}">${l}</button>`).join('')}</span></div>`; }).join('');
+}
+$('kopfList').addEventListener('click', e => { const b = e.target.closest('[data-kopf]'); if (!b) return; rateKopf(b.dataset.kopf, b.dataset.r); renderKopfList(); });
 function renderMore() {
+  renderKopfList();
   $('ver').textContent = E.VERSION;
   $('stYear').value = S.settings.birthYear || ''; $('stName').value = S.settings.name || '';
   const y = S.settings.birthYear; $('stAge').textContent = y ? `Altersklasse ${new Date().getFullYear()}: ${E.ageClass(y, todayStr())} · ${new Date().getFullYear() + 1}: ${E.ageClass(y, (new Date().getFullYear() + 1) + '-06-01')}` : 'Bestimmt die Geräte im Mehrkampf (U18: Kugel 3 kg, Speer 500 g).';
@@ -1120,12 +1233,12 @@ async function offer(filename, data) {
 }
 const csvCell = v => { const s = v == null ? '' : String(v); return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
 function buildCsv() {
-  const head = ['Datum', 'Wochentag', 'Schlaf_h', 'Energie', 'Schmerz', 'Regionen', 'Inhalte (K-ID, +/- lief gut/nicht, :Intensität)', 'Anstrengung_gesamt', 'Minuten', 'Notiz', 'Kommentare_je_Inhalt', 'Warnungen', 'Trainingstipp', 'Freier_Tag', 'Lob', 'Phase'];
-  const dates = [...new Set([...Object.keys(S.checkins), ...Object.keys(S.trainings), ...Object.keys(S.fired)])].sort();
+  const head = ['Datum', 'Wochentag', 'Schlaf_h', 'Energie', 'Schmerz', 'Regionen', 'Inhalte (K-ID, +/- lief gut/nicht, :Intensität)', 'Anstrengung_gesamt', 'Minuten', 'Notiz', 'Kommentare_je_Inhalt', 'Warnungen', 'Trainingstipp', 'Freier_Tag', 'Lob', 'Phase', 'Ausgefallen'];
+  const dates = [...new Set([...Object.keys(S.checkins), ...Object.keys(S.trainings), ...Object.keys(S.fired), ...Object.keys(S.missed || {})])].sort();
   const rows = dates.map(d => { const c = S.checkins[d] || {}, t = S.trainings[d] || {}, f = S.fired[d] || {};
     return [d, WD[E.dow(d)], c.sleep, c.energy, c.pain == null ? '' : c.pain ? 'ja' : 'nein', (c.regions || []).join(' '),
       Object.entries(t.cats || {}).map(([k, v]) => k + (v === 'up' ? '+' : v === 'down' ? '-' : '') + (t.int && t.int[k] ? ':' + t.int[k] : '') + (t.why && t.why[k] ? '[' + ({ tech: 'Technik', tired: 'müde', pain: 'Schmerz', other: 'anderes' })[t.why[k]] + ']' : '')).join(' '), t.rpe, t.min, t.note, Object.entries(t.notes || {}).map(([k, n]) => k + ': ' + n).join(' | '),
-      (f.w || []).join(' '), f.t, f.f, f.l ? f.l.id : '', E.phase(S, d)]; });
+      (f.w || []).join(' '), f.t, f.f, f.l ? f.l.id : '', E.phase(S, d), (S.missed || {})[d] ? MISS_R[S.missed[d].r] + (S.missed[d].home ? ', Zuhause-Programm gemacht' : '') : '']; });
   const comps = S.comps.slice().sort((a, b) => a.date < b.date ? -1 : 1).flatMap(c => (c.results || []).filter(r => r.value != null).map(r =>
     ['Wettkampf', c.date, c.type, c.history ? 'früher' : '', r.disc, String(r.value).replace('.', ','), r.wind == null ? '' : String(r.wind).replace('.', ','), c.points || '']));
   return '﻿' + [head, ...rows].map(r => r.map(csvCell).join(';')).join('\n') + '\n\nTyp;Datum;Art;Hinweis;Disziplin;Leistung;Wind;Punkte\n' + comps.map(r => r.map(csvCell).join(';')).join('\n') + `\n\nRegelwerk ${E.VERSION}`;
@@ -1135,8 +1248,8 @@ $('exCsv').onclick = () => offer(`mein-training-${todayStr()}.csv`, buildCsv());
 $('imFile').onchange = async () => {
   const f = $('imFile').files[0]; if (!f) return;
   try { const j = JSON.parse(await f.text()); if (!j.settings) throw 0;
-    S = { settings: Object.assign({}, S.settings, j.settings), checkins: j.checkins || {}, trainings: j.trainings || {}, comps: j.comps || [], fired: j.fired || {} };
-    const keys = new Set(['settings', 'comps', ...[...Object.keys(S.checkins), ...Object.keys(S.trainings), ...Object.keys(S.fired)].map(monthOf)]);
+    S = { settings: Object.assign({}, S.settings, j.settings), checkins: j.checkins || {}, trainings: j.trainings || {}, comps: j.comps || [], fired: j.fired || {}, missed: j.missed || {} };
+    const keys = new Set(['settings', 'comps', ...[...Object.keys(S.checkins), ...Object.keys(S.trainings), ...Object.keys(S.fired), ...Object.keys(S.missed)].map(monthOf)]);
     keys.forEach(persist); $('exMsg').textContent = 'Sicherung eingelesen.'; renderAll();
   } catch (e) { $('exMsg').textContent = 'Diese Datei konnte nicht gelesen werden.'; }
   $('imFile').value = '';
