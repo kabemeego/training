@@ -35,15 +35,34 @@ button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--pink);outline-offset:2px}
 a{color:var(--ink);text-decoration:underline}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.kopf{margin-top:var(--ss);padding:var(--ss);border-radius:var(--rm);background:rgba(17,17,17,.04)}
-.kopf .kq{font:500 13px/1.3 Roboto,Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);margin:0 0 4px}
-.kopf h4,.cday h4{margin:0 0 6px;font-size:17px}
-.kopf p{margin:0 0 8px}
-.kopf .kein{margin-top:8px}
+.tile{position:relative;margin-top:var(--ss);padding:16px 16px 14px;border-radius:var(--rm);background:rgba(17,17,17,.05)}
+.tile .x{position:absolute;top:6px;right:6px;width:36px;height:36px;border:0;background:none;border-radius:999px;cursor:pointer;font-size:16px;color:var(--ink-soft)}.tile .x:hover{background:rgba(17,17,17,.08)}
+.tile .kq{padding-right:36px}
+.fcount{display:flex;align-items:center;gap:12px;margin-top:12px}.fcount span{font-size:15px;color:var(--ink-soft)}
+.fcount .pill.on{background:var(--ink);color:var(--paper)}
+.tilewrap{margin:-4px 0 var(--sxs)}
+.tile .kq,.tile .kh{font:600 12px/1.3 Roboto,Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);margin:0 0 6px}
+.tile .kh{margin-top:16px}
+.tile h4{margin:0 0 8px;font-size:18px;line-height:1.25}
+.tile p{margin:0}
+.tile .ktry{margin-top:16px;border-bottom:1px solid var(--line)}
+.tile .ktry summary{min-height:44px}
+.tile .ktry .exn b{font-weight:600}
+.tile .ktry ol{margin-top:2px}
+.tile .ktry p{margin:0 0 6px}.tile .ktry .small{margin-bottom:10px}
+.kopf .kein{margin-top:14px;font-size:14px;font-style:italic;color:var(--ink-soft)}
+.kopf .rate{margin-top:10px}
+.kopf .kok{margin-top:8px}
+.idea .h b{font-size:15px;font-weight:500}
+.idea p{margin:4px 0 0}.idea .reply{margin-top:6px}
+.idea .st{font-size:13px;padding:2px 10px;border-radius:999px;background:var(--paper)}
+.idea .st-umgesetzt{background:var(--ink);color:var(--paper)}
+#ideaCard .btn.sec{margin:0 6px 6px 0}
 .rate{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .rate .pill{font-size:14px;min-height:34px}
 .rate .pill.on{background:var(--ink);color:var(--paper)}
 .note.comp{border:0;border-radius:var(--rm);box-shadow:inset 0 0 0 1.5px var(--ink);padding:var(--sm);margin-bottom:var(--sxs)}
+.cday h4{margin:0 0 6px;font-size:17px}
 .cday{display:grid;gap:10px;margin-top:var(--ss)}
 .cday ul{margin:0;padding-left:20px}.cday li{margin:2px 0}
 .fav{margin-top:var(--ss)}
@@ -274,6 +293,17 @@ details.hist summary{cursor:pointer;min-height:48px;display:flex;align-items:cen
     <div class="f"><span class="l">Wochenplan</span><div id="stPlan"></div></div>
     <button class="btn" id="stSave">Speichern</button><div class="saved" id="stMsg" role="status"></div>
   </div>
+  <div class="panel" id="ideaCard"><p class="eb">Wünsch dir was</p><h3>Ideen und Änderungen</h3>
+    <p class="small" style="color:var(--ink);margin:6px 0 12px">Fällt dir beim Benutzen etwas auf, das fehlt, stört oder besser ginge? Schreib es hier auf. Es bleibt auf deinem Gerät, bis du es herunterlädst.</p>
+    <div class="f"><label for="ideaArea">Wo in der App?</label><select id="ideaArea"></select></div>
+    <div class="f"><label for="ideaText">Deine Idee</label><textarea id="ideaText" placeholder="Ich hätte gern beim Check-in ein Feld für Muskelkater"></textarea></div>
+    <button class="btn" id="ideaSave">Idee speichern</button><div class="saved" id="ideaMsg" role="status"></div>
+    <div class="list" id="ideaList"></div>
+    <p class="small" style="color:var(--ink);margin:14px 0 8px">Zum Weitergeben lädst du die Ideen als Datei herunter. Kommt eine bearbeitete Datei zurück, zum Beispiel mit Antworten, liest du sie hier wieder ein.</p>
+    <button class="btn sec" id="ideaEx">Ideen herunterladen</button>
+    <label class="btn sec" for="ideaIm">Ideen einlesen</label><input type="file" id="ideaIm" accept=".json,application/json" hidden>
+    <div class="saved" id="ideaExMsg" role="status"></div>
+  </div>
   <div class="panel" id="kopfCard"><p class="eb">Freie Tage</p><h3>Deine Kopf-Tipps</h3>
     <p class="small" style="color:var(--ink);margin:6px 0 12px">Hier siehst du alle Tipps und kannst deine Bewertung ändern. Noch mal tippen hebt sie auf.</p>
     <div id="kopfList"></div></div>
@@ -387,12 +417,12 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--paper);border-t
     R25: ['F', 2, 'Bald ist Wettkampf! Heute sammelst du Kraft – Füße hoch, und wenn du magst, wirf einen Blick auf deine Wettkampftag-Karte.'],
     R23: ['F', 3, 'Gestern war hart – heute lädt dein Körper auf. Mehr braucht es nicht, am meisten bringt eine lange Nacht:'],
     R24: ['F', 4, 'Kleine Idee für heute: {topic} einmal im Kopf durchspielen – ganz ohne Belastung, ein paar Minuten reichen.'],
-    R21: ['F', 5, 'Heute ist frei – genieß es! Falls du Lust hast, hier ein kleiner Kopf-Tipp für zwischendurch:'],
+    R21: ['F', 5, 'Heute ist frei – genieß es!{ideas}'],
     R41: ['A', 1, 'Gestern ist kein Training eingetragen.'],
     R42: ['A', 2, 'Kein Problem, eine Einheit macht nichts aus. Wenn du Lust hast: etwa 15 Minuten für deine Sehnen und dein Gleichgewicht, ganz ohne Sprünge.'],
     R43: ['A', 3, 'Dann ist Pause genau richtig. Erhol dich gut!'],
     R44: ['A', 3, 'Dann ist Pause genau richtig. Trag deine Schmerzen im Check-in ein und erzähl deinen Eltern davon.'],
-    R39: ['D', 1, 'Deine Fuß-Minute: 5 Minuten „Kurzer Fuß“, barfuß – zum Beispiel beim Zähneputzen. Ganz nebenbei, ohne Zählen.'],
+    R39: ['D', 1, '5 Minuten barfuß, zum Beispiel beim Zähneputzen. Ganz nebenbei.'],
     R40: ['C', 1, 'Nimm dir raus, was dir hilft – nichts davon ist Pflicht. Wenn’s losgeht, darf dein Kopf leer sein: Du hast trainiert, dein Körper weiß, was zu tun ist.'],
     R30: ['L', 1, 'Danke, dass du deine Beschwerden ehrlich eingetragen und das Training angepasst hast – genau das machen kluge Athletinnen.'],
     R26: ['L', 2, 'Neue Saisonbestleistung über {disc}: {value}! Darin steckt deine Arbeit an {cat}.'],
@@ -784,7 +814,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--paper);border-t
       version: VERSION, today, phase: ph, phaseName: PHASES[ph], nextBahn: c.nextBahn, isFree: c.isFree(today),
       warnings: ws.slice(0, 2).map(pack), allWarnings: ws.map(pack),
       training: th[0] ? pack(th[0]) : null, allTraining: th.map(pack),
-      free: fh[0] ? pack(fh[0]) : null, lob: pack(lob),
+      free: fh[0] ? pack(fh[0].id === 'R21' ? Object.assign({}, fh[0], { vars: { ideas: [' ', ' Falls du Lust hast, eine kleine Idee:', ' Falls du Lust hast, zwei kleine Ideen:'][(fh[0].tip ? 1 : 0) + (footMinute(c) ? 1 : 0)].replace(/^ $/, '') } }) : fh[0]) : null, lob: pack(lob),
       foot: pack(footMinute(c)), compDay: pack(compDay(c)), missed: pack(missedCard(c, active))
     };
   }
@@ -809,17 +839,18 @@ const DEFAULT_PLAN = { 1: 'bahn', 3: 'bahn', 5: 'bahn', 6: 'kraft' };
 
 // ---------------- Zustand & Speichern ----------------
 const LS = 'mein-training-v1';
-let S = { settings: { plan: DEFAULT_PLAN, birthYear: null, seeded: false, schema: 1 }, checkins: {}, trainings: {}, comps: [], fired: {}, missed: {} };
+let S = { settings: { plan: DEFAULT_PLAN, birthYear: null, seeded: false, schema: 1 }, checkins: {}, trainings: {}, comps: [], fired: {}, missed: {}, ideas: [] };
 let db = null, uid = null;
 const queue = {};
 const DATA_EPOCH = 2; // erhöhen = alle lokal zwischengespeicherten Daten verwerfen
-const fresh = () => ({ settings: { plan: DEFAULT_PLAN, birthYear: null, seeded: false, schema: 1 }, checkins: {}, trainings: {}, comps: [], fired: {}, missed: {} });
+const fresh = () => ({ settings: { plan: DEFAULT_PLAN, birthYear: null, seeded: false, schema: 1 }, checkins: {}, trainings: {}, comps: [], fired: {}, missed: {}, ideas: [] });
 function loadLocal() { try { const j = JSON.parse(localStorage.getItem(LS) || 'null'); if (j && j.settings && j.epoch === DATA_EPOCH) S = Object.assign(S, j); else localStorage.removeItem(LS); } catch (e) {} }
 function saveLocal() { try { localStorage.setItem(LS, JSON.stringify(Object.assign({ epoch: DATA_EPOCH }, S))); } catch (e) {} }
 const monthOf = d => 'm-' + d.slice(0, 7);
 function docBody(key) {
   if (key === 'settings') return { settings: S.settings };
   if (key === 'comps') return { list: S.comps };
+  if (key === 'ideas') return { list: S.ideas || [] };
   const m = key.slice(2), pick = o => Object.fromEntries(Object.entries(o || {}).filter(([d]) => d.slice(0, 7) === m));
   return { checkins: pick(S.checkins), trainings: pick(S.trainings), fired: pick(S.fired), missed: pick(S.missed) };
 }
@@ -841,13 +872,14 @@ async function connect() {
     const snap = await db.collection('data/users/' + uid).get();
     clearTimeout(t);
     if (snap.empty) {
-      const keys = new Set(['settings', 'comps', ...Object.keys(S.checkins), ...Object.keys(S.trainings), ...Object.keys(S.missed || {})].map(k => k.length === 10 ? monthOf(k) : k));
-      if (Object.keys(S.checkins).length || Object.keys(S.trainings).length || S.comps.length) keys.forEach(persist);
+      const keys = new Set(['settings', 'comps', 'ideas', ...Object.keys(S.checkins), ...Object.keys(S.trainings), ...Object.keys(S.missed || {})].map(k => k.length === 10 ? monthOf(k) : k));
+      if (Object.keys(S.checkins).length || Object.keys(S.trainings).length || S.comps.length || (S.ideas || []).length) keys.forEach(persist);
     } else {
-      const n = { settings: S.settings, checkins: {}, trainings: {}, comps: [], fired: {}, missed: {} };
+      const n = { settings: S.settings, checkins: {}, trainings: {}, comps: [], fired: {}, missed: {}, ideas: [] };
       for (const d of snap.docs) { const b = d.data() || {};
         if (d.id === 'settings') n.settings = Object.assign({}, S.settings, b.settings || {});
         else if (d.id === 'comps') n.comps = b.list || [];
+        else if (d.id === 'ideas') n.ideas = b.list || [];
         else if (d.id.startsWith('m-')) { Object.assign(n.checkins, b.checkins); Object.assign(n.trainings, b.trainings); Object.assign(n.fired, b.fired); Object.assign(n.missed, b.missed); } }
       S = n; saveLocal();
     }
@@ -922,12 +954,21 @@ const KOPF_S = { more: 'Mehr', later: 'Später', no: 'Nicht meins' };
 const KOPF_OK = { more: 'Gemerkt – kommt öfter und steht auf deiner Wettkampftag-Karte.', later: 'Alles klar, in zwei Wochen wieder.', no: 'Okay, der kommt nicht wieder.' };
 function kopfHtml(k) {
   const cur = ((S.settings.kopf || {})[k.id] || {}).r;
-  return `<div class="kopf"><p class="kq">Wusstest du schon?</p><h4>${esc(k.title)}</h4><p>${esc(k.hook)}</p>
-    <p><b>Das könnte dir was bringen:</b> ${esc(k.gain)}</p>
-    <details class="exd"><summary><span class="exn"><b>Probier mal</b></span><span class="sg">So geht's</span></summary><ol>${k.try.map(t => `<li>${esc(t)}</li>`).join('')}</ol><p class="small">Quelle: ${esc(k.src)}</p></details>
-    <p class="small kein">Kein Muss: Nimm dir raus, was sich gut anfühlt. Im Wettkampf darf dein Kopf leer sein.</p>
+  return `<div class="tile kopf"><button class="x" data-hidetile="kopf" aria-label="Für heute ausblenden">✕</button><p class="kq">Wusstest du schon?</p><h4>${esc(k.title)}</h4><p>${esc(k.hook)}</p>
+    <p class="kh">Warum das helfen kann</p><p>${esc(k.gain)}</p>
+    <details class="exd ktry"><summary><span class="exn"><b>Probier’s mal</b></span><span class="sg">So geht's</span></summary><ol>${k.try.map(t => `<li>${esc(t)}</li>`).join('')}</ol><p class="small">Quelle: ${esc(k.src)}</p></details>
+    <p class="kein">Kein Muss: Nimm dir raus, was sich gut anfühlt. Im Wettkampf darf dein Kopf leer sein.</p>
     <div class="rate" role="group" aria-label="Wie findest du den Tipp?">${Object.entries(KOPF_R).map(([v, l]) => `<button class="pill${cur === v ? ' on' : ''}" data-kopf="${k.id}" data-r="${v}" aria-pressed="${cur === v}">${l}</button>`).join('')}</div>
-    ${cur ? `<p class="small" role="status">${KOPF_OK[cur]}</p>` : ''}</div>`;
+    ${cur ? `<p class="small kok" role="status">${KOPF_OK[cur]}</p>` : ''}</div>`;
+}
+function footTile(f) {
+  const e = f.ex;
+  return `<div class="tile"><button class="x" data-hidetile="foot" aria-label="Für heute ausblenden">✕</button><p class="kq">Für deine Füße</p><h4>${esc(e.name)}</h4><p>${esc(f.text)}</p>
+    <details class="exd ktry"><summary><span class="exn"><b>Anleitung</b></span><span class="sg">So geht's</span></summary>
+      <ol>${e.steps.map(st => `<li>${esc(st)}</li>`).join('')}</ol><p><b>Achte auf:</b> ${esc(e.cue)}</p><p><b>Wofür:</b> ${esc(e.why)}</p>
+      <p class="small">Tut etwas weh: aufhören und mit deinen Eltern sprechen. · Quelle: ${esc(e.src)}</p></details>
+    ${(() => { const fd = S.settings.footDays || [], done = fd.includes(todayStr());
+      return `<div class="fcount"><button class="pill${done ? ' on' : ''}" data-footdone="1" aria-pressed="${done}">${done ? '✓ Erledigt' : 'Erledigt'}</button>${fd.length ? `<span>🦶 ${fd.length} Mal</span>` : ''}</div>`; })()}</div>`;
 }
 function compDayHtml(cd) {
   return `<details class="exd cdd"><summary><span class="exn"><b>So kann dein Tag aussehen</b><span class="small">Vorabend bis danach</span></span><span class="sg">Ansehen</span></summary><div class="cday">${cd.sections.map(sec => `<div><h4>${esc(sec.title)}</h4><ul>${sec.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul></div>`).join('')}</div></details>` +
@@ -955,7 +996,7 @@ function renderToday() {
     $('hdrCount').innerHTML = `<b>${n}</b><span>${n === 1 ? 'Tag' : 'Tage'} bis ${esc(compName(next))}${next.important ? ' – dein wichtiger Wettkampf' : ''}</span>`; }
   else $('hdrCount').hidden = true;
   let cta = '';
-  if (!(S.checkins[T] && S.checkins[T].energy != null)) cta = kind ? '<button class="btn" data-go="checkin">Check-in vor dem Training</button>' : '<button class="btn" data-go="checkin">Check-in (freiwillig)</button>';
+  if (!(S.checkins[T] && S.checkins[T].energy != null)) cta = kind ? '<button class="btn" data-go="checkin">Check-in vor dem Training</button>' : '<button class="btn" data-go="checkin">Check-in</button>';
   else if (kind && !S.trainings[T]) cta = '<button class="btn" data-go="training">Training eintragen</button>';
   $('todayCta').innerHTML = cta;
   $('feedTr').hidden = cta.includes('data-go="training"');
@@ -973,12 +1014,16 @@ function renderToday() {
     else h += card('', 'Training am ' + dl + ' ausgefallen', m.text, `<div class="ackrow">${m.id === 'R44' ? '<button class="pill" data-go="checkin">Zum Check-in</button>' : ''}<button class="pill" data-miss="${m.date}" data-r="undo">Doch nicht ausgefallen</button></div>`); }
   if (r.compDay) h += card('comp', 'Dein Wettkampftag', r.compDay.text, compDayHtml(r.compDay));
   if (r.training) h += card('', r.nextBahn === T ? 'Für heute' : 'Für ' + WD[E.dow(r.nextBahn)], r.training.text);
-  if (r.free && !(r.missed && r.missed.id === 'R42')) {
+  const th = S.settings.tileHidden && S.settings.tileHidden.d === T ? S.settings.tileHidden.ids : [];
+  const footT = r.foot && !th.includes('foot') ? footTile(r.foot) : '';
+  const kopfT = r.free && r.free.tip && !th.includes('kopf') ? kopfHtml(r.free.tip) : '';
+  const freeShown = r.free && !(r.missed && r.missed.id === 'R42');
+  if (footT && !freeShown) h += `<div class="tilewrap">${footT}</div>`;
+  if (freeShown) {
     const prog = r.free.prog || [];
-    h += card('', 'Dein freier Tag', r.free.text, (prog.length ? `<div class="prog">${prog.map((e, j) => exItem(e, prog.length > 1 ? j + 1 : 0)).join('')}</div>` : '') + (r.free.tip ? kopfHtml(r.free.tip) : '')); }
-  if (r.foot) h += card('foot', 'Fuß-Minute', r.foot.text, `<details class="exd"><summary><span class="exn"><b>${esc(r.foot.ex.name)}</b><span class="small">${esc(r.foot.ex.dur)} · ${esc(r.foot.ex.amount)}</span></span><span class="sg">So geht's</span></summary>
-      <ol>${r.foot.ex.steps.map(st => `<li>${esc(st)}</li>`).join('')}</ol><p><b>Achte auf:</b> ${esc(r.foot.ex.cue)}</p><p><b>Wofür:</b> ${esc(r.foot.ex.why)}</p>
-      <p class="small">Tut etwas weh: aufhören und mit deinen Eltern sprechen. · Quelle: ${esc(r.foot.ex.src)}</p></details>`);
+    const n = (kopfT ? 1 : 0) + (footT ? 1 : 0);
+    const ftxt = r.free.id === 'R21' ? 'Heute ist frei – genieß es!' + ['', ' Falls du Lust hast, eine kleine Idee:', ' Falls du Lust hast, zwei kleine Ideen:'][n] : r.free.text;
+    h += card('', 'Dein freier Tag', ftxt, (prog.length ? `<div class="prog">${prog.map((e, j) => exItem(e, prog.length > 1 ? j + 1 : 0)).join('')}</div>` : '') + kopfT + footT); }
   if (r.lobShown && !(S.settings.lobHidden === T)) h += card('lob', 'Gut gemacht', r.lobShown.text, '<button class="x" data-hidelob="1" aria-label="Ausblenden">✕</button>');
   for (const w of closed) h += `<details class="note done"><summary><span class="eb">Achte auf dich · ${w.resolved ? 'Schmerzen abgeklungen' : 'besprochen'}</span></summary><p>${esc(w.text)}</p></details>`;
   if (!h && !r.allWarnings.some(isHidden)) h = card('', 'Alles gut', kind === 'bahn' ? 'Viel Spaß beim Training heute! Trag hinterher ein, wie es lief.' : 'Gerade gibt es keinen besonderen Hinweis. Weiter so!');
@@ -998,6 +1043,11 @@ $('cards').addEventListener('click', e => {
   if (mh) { const d = mh.dataset.mhome; S.missed = Object.assign({}, S.missed, { [d]: Object.assign({}, S.missed[d], { home: todayStr() }) }); persist(monthOf(d)); renderToday(); return; }
   const kb = e.target.closest('[data-kopf]');
   if (kb) { rateKopf(kb.dataset.kopf, kb.dataset.r); renderToday(); return; }
+  if (e.target.closest('[data-footdone]')) { const T = todayStr(), fd = S.settings.footDays || [];
+    S.settings.footDays = fd.includes(T) ? fd.filter(d => d !== T) : [...fd, T]; persist('settings'); renderToday(); return; }
+  const ht = e.target.closest('[data-hidetile]');
+  if (ht) { const T = todayStr(), cur = S.settings.tileHidden && S.settings.tileHidden.d === T ? S.settings.tileHidden.ids : [];
+    S.settings.tileHidden = { d: T, ids: [...new Set([...cur, ht.dataset.hidetile])] }; persist('settings'); renderToday(); return; }
   if (e.target.closest('[data-hidelob]')) { S.settings.lobHidden = todayStr(); persist('settings'); renderToday(); return; }
   if (e.target.closest('[data-painfree]')) { const T = todayStr();
     S.checkins[T] = S.checkins[T] ? Object.assign({}, S.checkins[T], { painFree: true }) : { sleep: null, energy: null, pain: false, regions: [], partial: true };
@@ -1164,7 +1214,48 @@ function renderKopfList() {
     return `<div class="krow"><span>${esc(k.title)}</span><span class="rate">${Object.entries(KOPF_S).map(([v, l]) => `<button class="pill${cur === v ? ' on' : ''}" data-kopf="${k.id}" data-r="${v}" aria-pressed="${cur === v}">${l}</button>`).join('')}</span></div>`; }).join('');
 }
 $('kopfList').addEventListener('click', e => { const b = e.target.closest('[data-kopf]'); if (!b) return; rateKopf(b.dataset.kopf, b.dataset.r); renderKopfList(); });
+const IDEA_ST = { neu: 'Neu', geplant: 'Geplant', umgesetzt: 'Umgesetzt', verworfen: 'Nicht umgesetzt' };
+const IDEA_AREA = ['Heute', 'Check-in', 'Training', 'Wettkämpfe', 'Mehr', 'Allgemein'];
+let ideaEdit = null;
+function renderIdeas() {
+  const L = (S.ideas || []).slice().sort((x, y) => x.date < y.date ? 1 : -1);
+  if (!$('ideaArea').options.length) $('ideaArea').innerHTML = IDEA_AREA.map(x => `<option>${x}</option>`).join('');
+  $('ideaList').innerHTML = L.length ? L.map(i => `<div class="it idea"><div class="h"><b>${esc(fmtShort(i.date))} · ${esc(i.area || 'Allgemein')}</b><span class="st st-${esc(i.status || 'neu')}">${esc(IDEA_ST[i.status] || 'Neu')}</span></div>
+    <p>${esc(i.text)}</p>${i.reply ? `<p class="small reply"><b>Antwort:</b> ${esc(i.reply)}</p>` : ''}
+    <div class="acts"><button data-iedit="${esc(i.id)}">Bearbeiten</button><button data-idel="${esc(i.id)}">Löschen</button></div></div>`).join('')
+    : '<div class="empty">Noch keine Ideen. Alles, was dir beim Benutzen auffällt, kann hier rein.</div>';
+}
+$('ideaSave').onclick = () => {
+  const t = $('ideaText').value.trim(); if (!t) { $('ideaMsg').textContent = 'Schreib erst deine Idee auf.'; return; }
+  S.ideas = (S.ideas || []).slice();
+  if (ideaEdit) { const i = S.ideas.findIndex(x => x.id === ideaEdit); if (i >= 0) S.ideas[i] = Object.assign({}, S.ideas[i], { text: t, area: $('ideaArea').value, changed: todayStr() }); }
+  else S.ideas.push({ id: 'I' + Date.now().toString(36), date: todayStr(), area: $('ideaArea').value, text: t, status: 'neu' });
+  ideaEdit = null; $('ideaText').value = ''; $('ideaSave').textContent = 'Idee speichern';
+  persist('ideas'); $('ideaMsg').textContent = 'Gespeichert.'; renderIdeas();
+};
+$('ideaText').oninput = () => { $('ideaMsg').textContent = ''; };
+$('ideaList').onclick = e => {
+  const ed = e.target.closest('[data-iedit]'), dl = e.target.closest('[data-idel]');
+  if (ed) { const i = S.ideas.find(x => x.id === ed.dataset.iedit); ideaEdit = i.id; $('ideaText').value = i.text; $('ideaArea').value = i.area || 'Allgemein'; $('ideaSave').textContent = 'Änderung speichern'; $('ideaText').focus(); }
+  if (dl) { if (dl.dataset.sure) { S.ideas = S.ideas.filter(x => x.id !== dl.dataset.idel); persist('ideas'); renderIdeas(); } else { dl.dataset.sure = '1'; dl.textContent = 'Wirklich löschen?'; } }
+};
+$('ideaEx').onclick = () => offer(`ideen-${todayStr()}.json`, JSON.stringify({ export: { app: 'Mein Training', type: 'ideen', rules: E.VERSION, date: todayStr(),
+  hinweis: 'status: neu | geplant | umgesetzt | verworfen. reply: Antwort an die Nutzerin. Beim Einlesen werden Einträge mit gleicher id aktualisiert, neue ergänzt.' }, ideas: S.ideas || [] }, null, 1), 'ideaExMsg');
+$('ideaIm').onchange = async () => {
+  const f = $('ideaIm').files[0]; if (!f) return;
+  try { const j = JSON.parse(await f.text()); const inc = Array.isArray(j) ? j : j.ideas; if (!Array.isArray(inc)) throw 0;
+    const M = new Map((S.ideas || []).map(i => [i.id, i])); let n = 0, u = 0;
+    for (const x of inc) { if (!x || !x.text) continue; const id = x.id || 'I' + Date.now().toString(36) + n;
+      if (M.has(id)) u++; else n++;
+      const o = Object.assign({}, M.get(id), { id, date: x.date || todayStr(), area: x.area || 'Allgemein', text: String(x.text), status: IDEA_ST[x.status] ? x.status : 'neu' });
+      if (x.reply) o.reply = String(x.reply); else delete o.reply;
+      M.set(id, o); }
+    S.ideas = [...M.values()]; persist('ideas'); renderIdeas(); $('ideaExMsg').textContent = `Eingelesen: ${u} aktualisiert, ${n} neu.`;
+  } catch (e) { $('ideaExMsg').textContent = 'Diese Datei konnte nicht gelesen werden.'; }
+  $('ideaIm').value = '';
+};
 function renderMore() {
+  renderIdeas();
   renderKopfList();
   $('ver').textContent = E.VERSION;
   $('stYear').value = S.settings.birthYear || ''; $('stName').value = S.settings.name || '';
@@ -1221,24 +1312,25 @@ $('pbList').onclick = e => { const b = e.target.closest('[data-pbdel]'); if (!b)
   S.comps = S.comps.filter(c => c.id !== b.dataset.pbdel); persist('comps'); renderPB(); };
 
 // Export / Import
-async function offer(filename, data) {
+async function offer(filename, data, msgId) {
+  const M = $(msgId || 'exMsg');
   if (!window.claude) { // eigenständige Version: normaler Browser-Download
     try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: filename.endsWith('.csv') ? 'text/csv' : 'application/json' }));
       a.download = filename; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
-      $('exMsg').textContent = 'Datei wird heruntergeladen.'; return; } catch (e) {} }
+      M.textContent = 'Datei wird heruntergeladen.'; return; } catch (e) {} }
   try { const dl = window.claude && await window.claude.use('downloads'); if (!dl) throw 0;
-    await dl.save({ filename, data }); $('exMsg').textContent = 'Datei bereit.'; $('exFallback').hidden = true; }
-  catch (e) { if (e && e.code === 'declined') { $('exMsg').textContent = 'Abgebrochen.'; return; }
-    $('exFallback').hidden = false; $('exFallback').value = data; $('exMsg').textContent = 'Herunterladen geht hier nicht – markiere den Text unten und kopiere ihn.'; }
+    await dl.save({ filename, data }); M.textContent = 'Datei bereit.'; $('exFallback').hidden = true; }
+  catch (e) { if (e && e.code === 'declined') { M.textContent = 'Abgebrochen.'; return; }
+    $('exFallback').hidden = false; $('exFallback').value = data; M.textContent = 'Herunterladen geht hier nicht – markiere den Text unten und kopiere ihn.'; }
 }
 const csvCell = v => { const s = v == null ? '' : String(v); return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
 function buildCsv() {
-  const head = ['Datum', 'Wochentag', 'Schlaf_h', 'Energie', 'Schmerz', 'Regionen', 'Inhalte (K-ID, +/- lief gut/nicht, :Intensität)', 'Anstrengung_gesamt', 'Minuten', 'Notiz', 'Kommentare_je_Inhalt', 'Warnungen', 'Trainingstipp', 'Freier_Tag', 'Lob', 'Phase', 'Ausgefallen'];
-  const dates = [...new Set([...Object.keys(S.checkins), ...Object.keys(S.trainings), ...Object.keys(S.fired), ...Object.keys(S.missed || {})])].sort();
+  const head = ['Datum', 'Wochentag', 'Schlaf_h', 'Energie', 'Schmerz', 'Regionen', 'Inhalte (K-ID, +/- lief gut/nicht, :Intensität)', 'Anstrengung_gesamt', 'Minuten', 'Notiz', 'Kommentare_je_Inhalt', 'Warnungen', 'Trainingstipp', 'Freier_Tag', 'Lob', 'Phase', 'Ausgefallen', 'Fuß'];
+  const dates = [...new Set([...Object.keys(S.checkins), ...Object.keys(S.trainings), ...Object.keys(S.fired), ...Object.keys(S.missed || {}), ...(S.settings.footDays || [])])].sort();
   const rows = dates.map(d => { const c = S.checkins[d] || {}, t = S.trainings[d] || {}, f = S.fired[d] || {};
     return [d, WD[E.dow(d)], c.sleep, c.energy, c.pain == null ? '' : c.pain ? 'ja' : 'nein', (c.regions || []).join(' '),
       Object.entries(t.cats || {}).map(([k, v]) => k + (v === 'up' ? '+' : v === 'down' ? '-' : '') + (t.int && t.int[k] ? ':' + t.int[k] : '') + (t.why && t.why[k] ? '[' + ({ tech: 'Technik', tired: 'müde', pain: 'Schmerz', other: 'anderes' })[t.why[k]] + ']' : '')).join(' '), t.rpe, t.min, t.note, Object.entries(t.notes || {}).map(([k, n]) => k + ': ' + n).join(' | '),
-      (f.w || []).join(' '), f.t, f.f, f.l ? f.l.id : '', E.phase(S, d), (S.missed || {})[d] ? MISS_R[S.missed[d].r] + (S.missed[d].home ? ', Zuhause-Programm gemacht' : '') : '']; });
+      (f.w || []).join(' '), f.t, f.f, f.l ? f.l.id : '', E.phase(S, d), (S.missed || {})[d] ? MISS_R[S.missed[d].r] + (S.missed[d].home ? ', Zuhause-Programm gemacht' : '') : '', (S.settings.footDays || []).includes(d) ? 'ja' : '']; });
   const comps = S.comps.slice().sort((a, b) => a.date < b.date ? -1 : 1).flatMap(c => (c.results || []).filter(r => r.value != null).map(r =>
     ['Wettkampf', c.date, c.type, c.history ? 'früher' : '', r.disc, String(r.value).replace('.', ','), r.wind == null ? '' : String(r.wind).replace('.', ','), c.points || '']));
   return '﻿' + [head, ...rows].map(r => r.map(csvCell).join(';')).join('\n') + '\n\nTyp;Datum;Art;Hinweis;Disziplin;Leistung;Wind;Punkte\n' + comps.map(r => r.map(csvCell).join(';')).join('\n') + `\n\nRegelwerk ${E.VERSION}`;
@@ -1248,8 +1340,8 @@ $('exCsv').onclick = () => offer(`mein-training-${todayStr()}.csv`, buildCsv());
 $('imFile').onchange = async () => {
   const f = $('imFile').files[0]; if (!f) return;
   try { const j = JSON.parse(await f.text()); if (!j.settings) throw 0;
-    S = { settings: Object.assign({}, S.settings, j.settings), checkins: j.checkins || {}, trainings: j.trainings || {}, comps: j.comps || [], fired: j.fired || {}, missed: j.missed || {} };
-    const keys = new Set(['settings', 'comps', ...[...Object.keys(S.checkins), ...Object.keys(S.trainings), ...Object.keys(S.fired), ...Object.keys(S.missed)].map(monthOf)]);
+    S = { settings: Object.assign({}, S.settings, j.settings), checkins: j.checkins || {}, trainings: j.trainings || {}, comps: j.comps || [], fired: j.fired || {}, missed: j.missed || {}, ideas: j.ideas || [] };
+    const keys = new Set(['settings', 'comps', 'ideas', ...[...Object.keys(S.checkins), ...Object.keys(S.trainings), ...Object.keys(S.fired), ...Object.keys(S.missed)].map(monthOf)]);
     keys.forEach(persist); $('exMsg').textContent = 'Sicherung eingelesen.'; renderAll();
   } catch (e) { $('exMsg').textContent = 'Diese Datei konnte nicht gelesen werden.'; }
   $('imFile').value = '';
